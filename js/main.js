@@ -141,6 +141,7 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
+    introAma: 'Manchmal liegen die besten Locations für ein Fashion-Shooting gleich um die Ecke.',
     introInala: 'Von null auf über 10\'000 Follower. Ich durfte einige der allerersten Fashion-Fotos für Inala machen und die unglaubliche Entwicklung der Marke von Anfang an miterleben.',
     locKriens: 'Kriens, Schweiz',
     introCivilWedding: 'Momente festhalten, die ein Leben lang bleiben.',
