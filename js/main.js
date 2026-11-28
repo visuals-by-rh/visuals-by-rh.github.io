@@ -141,6 +141,7 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
+    introInala: 'Von null auf über 10\'000 Follower. Ich durfte einige der allerersten Fashion-Fotos für Inala machen und die unglaubliche Entwicklung der Marke von Anfang an miterleben.',
     locKriens: 'Kriens, Schweiz',
     introCivilWedding: 'Momente festhalten, die ein Leben lang bleiben.',
     introLiquidsAtelier: 'Grossartige Marken verdienen grossartige Fotos. Wir hatten viel Spass, diese Bilder an einem warmen Sommerabend zu gestalten und mit dem wechselnden Tageslicht zu spielen, während die Sonne langsam unterging. So konnten wir mit verschiedenen Stimmungen und Stilen experimentieren – entstanden ist eine vielseitige Bildsammlung, die dieser Marke einen grossartigen Start ermöglicht.',
