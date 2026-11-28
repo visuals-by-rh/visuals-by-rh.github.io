@@ -472,6 +472,9 @@ p { margin: 0; }
 .project { max-width: 1080px; margin: 0 auto; padding: 88px 24px 96px; }
 .project-intro { display: flex; flex-wrap: wrap; gap: 32px 64px; justify-content: space-between; margin-bottom: 64px; }
 .project-intro p { flex: 1 1 420px; font-size: 18px; line-height: 1.65; color: #353C45; }
+/* several paragraphs: wrap them in .project-text */
+.project-text { flex: 1 1 420px; display: grid; gap: 16px; }
+.project-text a { text-decoration: underline; text-underline-offset: 3px; }
 .project-meta { flex: 0 1 auto; display: flex; gap: 40px; margin: 0; }
 .project-meta dt { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .project-meta dd { margin: 6px 0 0; font-size: 15px; }
