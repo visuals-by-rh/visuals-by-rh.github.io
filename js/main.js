@@ -136,7 +136,7 @@
     aboutText3: 'P.S. Den Titel habe ich nicht mehr geändert, seit ich mein LinkedIn-Profil eingerichtet habe. Und ehrlich gesagt bringt er es für mich immer noch perfekt auf den Punkt.',
     contact: 'Kontakt aufnehmen',
     filterLabel: 'Nach Kategorie filtern', all: 'Alle', portraits: 'Porträts', branding: 'Branding',
-    events: 'Events', wedding: 'Hochzeit', sport: 'Sport', noItems: 'Noch keine Projekte in dieser Kategorie.',
+    events: 'Events', wedding: 'Hochzeit', sport: 'Sport', fashion: 'Fashion', noItems: 'Noch keine Projekte in dieser Kategorie.',
     print: 'Print',
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
