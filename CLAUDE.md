@@ -16,7 +16,8 @@ Design proposal: https://claude.ai/artifact/Hv2pcb1JzeR6Cdmju54PZf
 - `graphic/`, `digital/`, `photo/`, `video/` – one `index.html` per category: filters and gallery. Their header and footer are copies of the homepage's; keep all pages in sync.
   - Graphic filters: `branding print`
   - Digital filters: `websites social-media animations games`
-  - Photo and Video filters: `portraits branding events wedding sport`
+  - Photo filters: `portraits branding events wedding sport fashion`
+  - Video filters: `portraits branding events wedding sport`
 - `<category>/<project>/index.html` – one page per project (e.g. `photo/beauty-meets-nature/`). Same header and footer copy; paths start with `../../`.
 - `assets/` – images, one folder per category and one subfolder per project:
   - `assets/photography/<project_name>/` – photos, e.g. `assets/photography/liquids_atelier/photography_branding_liquids_atelier_01.jpg`
@@ -54,7 +55,7 @@ Videos span the full gallery width; `.video-frame` is 16:9 (give it another `asp
 2. In the copy, change `<title>`, the `<h1>`, the tag list, the intro text, year, location and the `<figure>` photos. Photos sit in a 2-column grid (1 on phones); add `is-wide` to a figure to make it span both columns.
 3. On the category page, wrap that photo's `<img>` in `<a href="summer-wedding/" class="shot-link">` and add the "More" tab and hidden title, as on the first photo.
 
-Project titles are names and stay the same in German. Intro text needs a `data-i18n` key with a German version in `js/main.js`.
+Project titles are names and stay the same in German. Intro text needs a `data-i18n` key with a German version in `js/main.js`. For several paragraphs, wrap them in `<div class="project-text">` (see `photo/massage/`); keep links outside the translated `<span>` so switching language doesn't remove them.
 
 ## Preview locally
 
