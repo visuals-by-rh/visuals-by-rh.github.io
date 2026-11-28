@@ -141,6 +141,7 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
+    introKitchenBattle: 'Ein einzigartiges kulinarisches Event, bei dem zwei Restaurantteams für über 150 Gäste ein grossartiges Drei-Gänge-Menü kreieren. Die Zutaten sind vorgegeben, doch der Kreativität sind keine Grenzen gesetzt. Es war wirklich beeindruckend zu sehen, was die talentierten Teams vom Restaurant Satt und vom Montmarte gezaubert haben.',
     introMassage1: 'Wenn du dir eine wohlverdiente Auszeit gönnen möchtest, ist eine Massage vielleicht genau das Richtige.',
     introMassage2: 'Ich durfte Kerri in ihrem schönen Zuhause besuchen und ihre Arbeit als Masseurin festhalten – von intimen Nahaufnahmen bis zu natürlichen Porträts.',
     introMassage3: 'Bilder, die die Ruhe, Wärme und achtsame Berührung hinter ihren Massagen widerspiegeln.',
