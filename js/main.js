@@ -141,6 +141,7 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
+    introArtExhibition: 'Wenn es um grosse Leinwände geht, ist Rekha definitiv nicht schüchtern! Und genauso furchtlos experimentiert sie mit neuen Techniken – sie probiert immer wieder Neues aus, fügt manchmal getrocknete Blumen für einen schönen 3D-Effekt hinzu oder spielt sogar mit echtem Haar und anderen unerwarteten Materialien.',
     introBooks: 'Kinder- und Erwachsenenbücher von PurPua, inspiriert von wahren Geschichten über Katzen.',
     introOpeningDay: 'Reiki ist eine wunderschöne Praxis rund um die Lebensenergie. Ein paar Eindrücke vom Eröffnungsapéro von PurPua in Zürich.',
     introKitchenBattle: 'Ein einzigartiges kulinarisches Event, bei dem zwei Restaurantteams für über 150 Gäste ein grossartiges Drei-Gänge-Menü kreieren. Die Zutaten sind vorgegeben, doch der Kreativität sind keine Grenzen gesetzt. Es war wirklich beeindruckend zu sehen, was die talentierten Teams vom Restaurant Satt und vom Montmarte gezaubert haben.',
