@@ -141,6 +141,7 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
+    introBooks: 'Kinder- und Erwachsenenbücher von PurPua, inspiriert von wahren Geschichten über Katzen.',
     introOpeningDay: 'Reiki ist eine wunderschöne Praxis rund um die Lebensenergie. Ein paar Eindrücke vom Eröffnungsapéro von PurPua in Zürich.',
     introKitchenBattle: 'Ein einzigartiges kulinarisches Event, bei dem zwei Restaurantteams für über 150 Gäste ein grossartiges Drei-Gänge-Menü kreieren. Die Zutaten sind vorgegeben, doch der Kreativität sind keine Grenzen gesetzt. Es war wirklich beeindruckend zu sehen, was die talentierten Teams vom Restaurant Satt und vom Montmarte gezaubert haben.',
     introMassage1: 'Wenn du dir eine wohlverdiente Auszeit gönnen möchtest, ist eine Massage vielleicht genau das Richtige.',
