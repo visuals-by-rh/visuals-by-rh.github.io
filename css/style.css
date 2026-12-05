@@ -429,25 +429,7 @@ p { margin: 0; }
 /* the rounded box is the frame itself, so a caption can sit below it */
 .shot-video { column-span: all; overflow: visible; border-radius: 0; background: none; margin-bottom: 56px; }
 .video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: var(--tile); }
-.shot-video figcaption { display: flex; align-items: center; gap: 12px; padding: 14px 4px 0; font-size: 15px; font-weight: 600; color: var(--ink); }
-/* round "opens another site" link icon */
-.ext-link {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  color: var(--ink);
-  transition: background .25s ease, color .25s ease;
-}
-.ext-link::after { content: ""; position: absolute; inset: -6px; } /* 44px touch area */
-.ext-link svg { transition: transform .25s var(--ease); }
-.ext-link:hover, .ext-link:focus-visible { background: var(--ink); color: var(--paper); }
-.ext-link:hover svg, .ext-link:focus-visible svg { transform: translate(2px, -2px); }
+.shot-video figcaption { padding: 14px 4px 0; font-size: 15px; font-weight: 600; color: var(--ink); }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .shot-link { display: block; position: relative; overflow: hidden; color: var(--ink); }
 /* the tab fills the bottom-right corner, so square it to avoid a faint edge */
@@ -548,7 +530,7 @@ p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fan-stage, .fan-card, .work-media, .shot-link img, .portrait-img, .portrait::before, .ext-link svg { transition: none; }
+  .fan-stage, .fan-card, .work-media, .shot-link img, .portrait-img, .portrait::before { transition: none; }
   .portrait:hover .portrait-img { transform: none; }
   .portrait:hover::before { transform: scale(.94); }
 }
