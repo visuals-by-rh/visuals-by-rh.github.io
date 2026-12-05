@@ -32,7 +32,6 @@ h1, h2 { font-family: var(--font-head); font-weight: 500; margin: 0; }
 p { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .muted { color: var(--muted); }
-.center { display: flex; justify-content: center; }
 
 /* buttons */
 .btn {
@@ -46,8 +45,6 @@ p { margin: 0; }
 }
 .btn-dark { background: var(--ink); color: var(--paper); }
 .btn-dark:hover { background: #333; color: var(--paper); }
-.btn-outline { border: 1px solid var(--ink); }
-.btn-outline:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- hero ---------- */
 /* blue panels stop at 1200px and sit centred on large screens */
@@ -275,7 +272,6 @@ p { margin: 0; }
   align-items: center;
   justify-content: center;
 }
-.work .center { margin-top: 96px; }
 
 /* white corner tab with inverted rounded corners */
 .tab {

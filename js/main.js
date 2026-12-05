@@ -126,7 +126,7 @@
     thumb: '[Vorschaubild]',
     selectedWork: 'Highlights',
     projectImage: '[Projektbild]', videoStill: '[Videostill]',
-    viewAll: 'Alle Projekte ansehen', aboutMe: 'Über mich',
+    aboutMe: 'Über mich',
     aboutHeading: 'Sei kreativ, liebe deine Arbeit, überrasche dich selbst und das Publikum.',
     aboutText: 'Ich liebe es, visuelle Erlebnisse zu kreieren, die begeistern und Marken eine unverwechselbare Identität verleihen. Ob Fotografie, Grafikdesign, Video oder digitale Lösungen – meine Passion ist es, Ideen in starke Visuals zu verwandeln. Denn grossartige Brands verdienen einen starken visuellen Auftritt, um sichtbar, authentisch und glaubwürdig zu werden.',
     contact: 'Kontakt aufnehmen',
