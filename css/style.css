@@ -197,6 +197,13 @@ p { margin: 0; }
 /* the label is a corner tab cut out of the card in the hero's colour */
 .fan-card { border-bottom-right-radius: 0; }
 .fan-card .tab-br { --tab-bg: var(--hero); }
+/* autoplaying Vimeo videos used as decoration inside links: never catch clicks or drags */
+.card-video, .work-video { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.card-video iframe, .work-video iframe { position: absolute; border: 0; pointer-events: none; }
+/* card: a 16:9 video cropped left and right to the square card */
+.card-video iframe { top: 0; left: 50%; height: 100%; width: 177.78%; transform: translateX(-50%); }
+.work-video { border-radius: 0 24px 24px 24px; }
+.work-video iframe { inset: 0; width: 100%; height: 100%; }
 .card-img {
   position: absolute;
   inset: 0;
