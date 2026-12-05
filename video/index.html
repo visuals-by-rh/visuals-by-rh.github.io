@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="../css/style.css?v=20">
-  <script src="../js/main.js?v=20" defer></script>
+  <link rel="stylesheet" href="../css/style.css?v=21">
+  <script src="../js/main.js?v=21" defer></script>
 </head>
 <body>
 
@@ -49,10 +49,28 @@
 
   <main>
     <!--
-      PROJECTS: one <figure class="shot" data-tags="..."> per project, as on the Photo page.
+      VIDEOS: one <figure class="shot shot-video"> per Vimeo video, see CLAUDE.md "Adding a Vimeo video".
       data-tags: one or more of  portraits branding events wedding sport  (space-separated)
     -->
     <div class="gallery">
+      <figure class="shot shot-video" data-tags="events sport">
+        <div class="video-frame">
+          <iframe src="https://player.vimeo.com/video/1252921861?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="Kyokushinkai Karate Zürich" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <figcaption>Kyokushinkai Karate Zürich</figcaption>
+      </figure>
+      <figure class="shot shot-video" data-tags="events branding">
+        <div class="video-frame">
+          <iframe src="https://player.vimeo.com/video/1222529851?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="Neurografik" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <figcaption>Neurografik</figcaption>
+      </figure>
+      <figure class="shot shot-video" data-tags="events sport">
+        <div class="video-frame">
+          <iframe src="https://player.vimeo.com/video/1252652048?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="Red Sox Hockey Club" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <figcaption>Red Sox Hockey Club</figcaption>
+      </figure>
     </div>
     <p class="gallery-empty" data-i18n="noItems" hidden>No projects in this category yet.</p>
   </main>
