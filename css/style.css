@@ -426,8 +426,10 @@ p { margin: 0; }
 .shot[hidden] { display: none; }
 .shot img { display: block; width: 100%; height: auto; }
 /* embedded videos span the whole gallery width above the image columns */
-.shot-video { column-span: all; }
-.video-frame { position: relative; aspect-ratio: 16 / 9; }
+/* the rounded box is the frame itself, so a caption can sit below it */
+.shot-video { column-span: all; overflow: visible; border-radius: 0; background: none; margin-bottom: 56px; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: var(--tile); }
+.shot-video figcaption { padding: 14px 4px 0; font-size: 15px; font-weight: 600; color: var(--ink); }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .shot-link { display: block; position: relative; overflow: hidden; color: var(--ink); }
 /* the tab fills the bottom-right corner, so square it to avoid a faint edge */
