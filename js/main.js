@@ -5,7 +5,6 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll('.fan-card'));
   var nameEl = document.getElementById('active-name');
   var descEl = document.getElementById('active-desc');
-  var linkEl = document.getElementById('active-link');
   var n = cards.length;
   var active = 2;
 
@@ -16,7 +15,6 @@
       if (on) {
         nameEl.textContent = card.querySelector('.card-name').textContent;
         descEl.textContent = card.querySelector('.card-desc').textContent;
-        linkEl.setAttribute('href', card.getAttribute('href'));
       }
     });
   }
@@ -29,8 +27,6 @@
   // The carousel only exists on the homepage.
   var stage = document.querySelector('.fan-stage');
   if (stage) {
-    document.getElementById('prev').addEventListener('click', function () { go(active - 1); });
-    document.getElementById('next').addEventListener('click', function () { go(active + 1); });
 
     /* drag / swipe: left highlights the next card, right the previous one */
     var drag = null;
@@ -127,7 +123,7 @@
     graphic: 'Grafik', digital: 'Digital', photo: 'Foto', video: 'Video', about: 'Über mich',
     dGraphic: 'Identität, Print, Editorial', dDigital: 'Web, UI, Interaktion', dPhoto: 'Porträt, Produkt, Orte',
     dVideo: 'Motion, Kurzfilm, Schnitt',
-    thumb: '[Vorschaubild]', viewProjects: 'Projekte ansehen', prev: 'Vorherige Kategorie', next: 'Nächste Kategorie',
+    thumb: '[Vorschaubild]',
     selectedWork: 'Highlights',
     projectImage: '[Projektbild]', videoStill: '[Videostill]',
     viewAll: 'Alle Projekte ansehen', aboutMe: 'Über mich',
