@@ -141,6 +141,8 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
+    openWebsite: 'Website öffnen', openInstagram: 'Instagram öffnen',
+    vidKarate: 'Kyokushinkai Karate Zürich', vidNeurografik: 'Neurografik mit Martina Schöne', vidRedSox: 'Red Sox Hockey Club',
     introScarfs: 'Ich durfte diese wunderschönen Schals für Jonas Van den Bulcke fotografieren.',
     introArtExhibition: 'Wenn es um grosse Leinwände geht, ist Rekha definitiv nicht schüchtern! Und genauso furchtlos experimentiert sie mit neuen Techniken – sie probiert immer wieder Neues aus, fügt manchmal getrocknete Blumen für einen schönen 3D-Effekt hinzu oder spielt sogar mit echtem Haar und anderen unerwarteten Materialien.',
     introBooks: 'Kinder- und Erwachsenenbücher von PurPua, inspiriert von wahren Geschichten über Katzen.',
