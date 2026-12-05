@@ -127,6 +127,7 @@
     selectedWork: 'Highlights',
     projectImage: '[Projektbild]', videoStill: '[Videostill]',
     viewAll: 'Alle Projekte ansehen', aboutMe: 'Über mich',
+    aboutHeading: 'Sei kreativ, liebe deine Arbeit, überrasche dich selbst und das Publikum.',
     aboutText1: 'Von Grafikdesign über Fotografie bis Video. Von Websites bis zu Mini-Games. Gute Ideen verdienen nach wie vor grossartiges Design.',
     aboutText2: 'Mit einem neuen Tool wie Mister Claude wird es besonders spannend. Lass uns also entdecken, was wir uns sonst noch ausdenken, gestalten und zum Leben erwecken können. Mehr folgt bald!',
     aboutText3: 'P.S. Den Titel habe ich nicht mehr geändert, seit ich mein LinkedIn-Profil eingerichtet habe. Und ehrlich gesagt bringt er es für mich immer noch perfekt auf den Punkt.',
