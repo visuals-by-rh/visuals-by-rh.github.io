@@ -200,8 +200,8 @@ p { margin: 0; }
 /* autoplaying Vimeo videos used as decoration inside links: never catch clicks or drags */
 .card-video, .work-video { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .card-video iframe, .work-video iframe { position: absolute; border: 0; pointer-events: none; }
-/* card: a 16:9 video cropped left and right to the square card */
-.card-video iframe { top: 0; left: 50%; height: 100%; width: 177.78%; transform: translateX(-50%); }
+/* card: an upright 9:16 video, full card width, cropped top and bottom to the square card */
+.card-video iframe { left: 0; top: 50%; width: 100%; height: 177.78%; transform: translateY(-50%); }
 .work-video { border-radius: 0 24px 24px 24px; }
 .work-video iframe { inset: 0; width: 100%; height: 100%; }
 .card-img {
