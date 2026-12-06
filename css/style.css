@@ -404,6 +404,24 @@ p { margin: 0; }
 .video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: var(--tile); }
 .shot-video figcaption { padding: 14px 4px 0; font-size: 15px; font-weight: 600; color: var(--ink); }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Video page: a staggered collage of smaller videos with white space (like Highlights) */
+.gallery.video-grid {
+  columns: auto;
+  max-width: 1248px;
+  padding: 96px 24px 120px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 48px;
+  row-gap: 96px;
+  align-items: start;
+}
+.video-grid .shot-video { margin: 0; }
+.video-grid .v-left { grid-column: 1 / 8; }
+.video-grid .v-left-in { grid-column: 2 / 8; }
+.video-grid .v-mid { grid-column: 3 / 9; }
+.video-grid .v-right { grid-column: 6 / 13; }
+.video-grid .v-tall { grid-column: 9 / 13; grid-row: span 2; margin-top: 64px; }
+.video-frame.is-tall { aspect-ratio: 9 / 16; }
 .shot-link { display: block; position: relative; overflow: hidden; color: var(--ink); }
 /* the tab fills the bottom-right corner, so square it to avoid a faint edge */
 .shot:has(.tab-br) { border-bottom-right-radius: 0; }
@@ -472,6 +490,7 @@ p { margin: 0; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1024px) {
+  .gallery.video-grid { column-gap: 32px; row-gap: 72px; }
   .work { padding: 136px 24px; }
   .work-grid { column-gap: 32px; row-gap: 96px; }
   .hl-2 { margin-top: 120px; }
@@ -486,6 +505,9 @@ p { margin: 0; }
   .page-head { padding-top: 56px; }
 }
 @media (max-width: 720px) {
+  .gallery.video-grid { grid-template-columns: minmax(0, 1fr); row-gap: 56px; padding: 56px 20px 72px; }
+  .video-grid .shot-video { grid-column: 1 / -1; grid-row: auto; margin-top: 0; }
+  .video-grid .v-tall { width: 72%; justify-self: center; }
   .hero { width: calc(100% - 16px); margin-top: 8px; border-radius: 24px; }
   .about { width: calc(100% - 16px); border-radius: 24px; }
   .about-inner { padding: 96px 32px 72px; gap: 48px; }
