@@ -6,7 +6,7 @@
   var nameEl = document.getElementById('active-name');
   var descEl = document.getElementById('active-desc');
   var n = cards.length;
-  var active = 2;
+  var active = 0;
 
   function render() {
     cards.forEach(function (card, i) {
