@@ -52,7 +52,7 @@ Add `<figcaption>Title</figcaption>` after the `.video-frame` to show a title be
 ## Adding a project page
 
 1. Copy the folder `photo/beauty-meets-nature/` into the right category and rename it (lowercase with dashes, e.g. `photo/summer-wedding/`).
-2. In the copy, change `<title>`, the `<h1>`, the tag list, the intro text, year, location and the `<figure>` photos. Photos sit in a 2-column grid (1 on phones); add `is-wide` to a figure to make it span both columns.
+2. In the copy, change `<title>`, the `<h1>`, the tag list (each tag is a link to `../#<filter>`, so it opens the category page with that filter), the intro text, year, location and the `<figure>` photos. Photos sit in a 2-column grid (1 on phones); add `is-wide` to a figure to make it span both columns.
 3. On the category page, wrap that photo's `<img>` in `<a href="summer-wedding/" class="shot-link">` and add the "More" tab and hidden title, as on the first photo.
 
 Project titles are names and stay the same in German. Intro text needs a `data-i18n` key with a German version in `js/main.js`. For several paragraphs, wrap them in `<div class="project-text">` (see `photo/massage/`); keep links outside the translated `<span>` so switching language doesn't remove them.
