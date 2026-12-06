@@ -154,6 +154,10 @@ p { margin: 0; }
   background: var(--card);
   cursor: pointer;
   overflow: hidden;
+  /* the image and video clip themselves (border-radius: inherit), so the card can let
+     its corner tab hang 1px past the edge and cover their soft edge pixels */
+  overflow: clip;
+  overflow-clip-margin: 1px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -172,6 +176,9 @@ p { margin: 0; }
 .fan-card .tab-br { --tab-bg: var(--hero); }
 /* autoplaying Vimeo videos used as decoration inside links: never catch clicks or drags */
 .card-video, .work-video { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.card-video { border-radius: inherit; }
+/* the video covers the whole card: no card colour to peek out at its soft edges */
+.fan-card:has(.card-video) { background: none; }
 .card-video iframe, .work-video iframe { position: absolute; border: 0; pointer-events: none; }
 /* card: an upright 9:16 video, full card width, cropped top and bottom to the square card;
    moved down 8% of the card so the ring at the top isn't cut off */
@@ -185,6 +192,7 @@ p { margin: 0; }
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
+  border-radius: inherit;
 }
 
 .caption {
@@ -267,10 +275,12 @@ p { margin: 0; }
   --r: 18px;
   --tab-bg: var(--paper);
   position: absolute;
-  top: 0;
-  left: 0;
+  /* 1px past the edge, and the corner pieces 1px bigger, so the pieces overlap
+     instead of touching: no hairline shows through while a card moves */
+  top: -1px;
+  left: -1px;
   background: var(--tab-bg);
-  padding: 10px 18px 12px 4px;
+  padding: 11px 18px 12px 5px;
   border-radius: 0 0 var(--r) 0;
   font-size: 12px;
   font-weight: 600;
@@ -285,15 +295,15 @@ p { margin: 0; }
 .tab::after {
   content: "";
   position: absolute;
-  width: var(--r);
-  height: var(--r);
+  width: calc(var(--r) + 1px);
+  height: calc(var(--r) + 1px);
   background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - .5px), var(--tab-bg) var(--r));
 }
 .tab::before { top: 0; right: calc(var(--r) * -1); }
 .tab::after { left: 0; bottom: calc(var(--r) * -1); }
-.tab-lg { --r: 22px; padding: 12px 22px 14px 6px; letter-spacing: .12em; }
+.tab-lg { --r: 22px; padding: 13px 22px 14px 7px; letter-spacing: .12em; }
 /* the same tab, mirrored into the bottom-right corner */
-.tab-br { top: auto; left: auto; right: 0; bottom: 0; padding: 12px 4px 10px 18px; border-radius: var(--r) 0 0 0; }
+.tab-br { top: auto; left: auto; right: -1px; bottom: -1px; padding: 12px 5px 11px 18px; border-radius: var(--r) 0 0 0; }
 .tab-br::before,
 .tab-br::after { background: radial-gradient(circle at 0 0, transparent calc(var(--r) - .5px), var(--tab-bg) var(--r)); }
 .tab-br::before { top: calc(var(--r) * -1); right: 0; }
