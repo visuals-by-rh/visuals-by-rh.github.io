@@ -135,7 +135,7 @@
     websites: 'Websites', socialMedia: 'Social Media', animations: 'Animationen', games: 'Games',
     more: 'Mehr', backToPhoto: 'Zurück zu Foto', labelYear: 'Jahr', labelLocation: 'Ort',
     locZurich: 'Zürich',
-    titleOpeningDay: 'Eröffnungstag', titleBooks: 'Bücher', titleArtExhibition: 'Kunstausstellung', titleKitchenBattle: 'Kochduell', titleCivilWedding: 'Zivilhochzeit', titleBeautyMeetsNature: 'Schönheit trifft Natur', titleScarfs: 'Schals', titleLino: 'Professionelle Porträts in Zürich',
+    titleOpeningDay: 'Eröffnungstag', titleBooks: 'Bücher', titleArtExhibition: 'Kunstausstellung', titleKitchenBattle: 'Kochduell', titleCivilWedding: 'Zivilhochzeit', titleBeautyMeetsNature: 'Schönheit trifft Natur', titleScarfs: 'Schals', titleLino: 'Professionelle Porträts in Zürich', titlePatumbah: 'Romantische Fotos im Park',
     vidKarate: 'Kyokushinkai Karate Zürich', vidNeurografik: 'Neurografik mit Martina Schöne', vidRedSox: 'Red Sox Hockey Club',
     introScarfs: 'Ich durfte diese wunderschönen Schals für Jonas Van den Bulcke fotografieren.',
     introArtExhibition: 'Wenn es um grosse Leinwände geht, ist Rekha definitiv nicht schüchtern! Und genauso furchtlos experimentiert sie mit neuen Techniken – sie probiert immer wieder Neues aus, fügt manchmal getrocknete Blumen für einen schönen 3D-Effekt hinzu oder spielt sogar mit echtem Haar und anderen unerwarteten Materialien.',
@@ -152,6 +152,8 @@
     introCivilWedding: 'Momente festhalten, die ein Leben lang bleiben.',
     introLiquidsAtelier: 'Grossartige Marken verdienen grossartige Fotos. Wir hatten viel Spass, diese Bilder an einem warmen Sommerabend zu gestalten und mit dem wechselnden Tageslicht zu spielen, während die Sonne langsam unterging. So konnten wir mit verschiedenen Stimmungen und Stilen experimentieren – entstanden ist eine vielseitige Bildsammlung, die dieser Marke einen grossartigen Start ermöglicht.',
     introLino: 'Es war eine Freude, Lino für seine neuen Business-Porträts zu fotografieren, mit denen er seine Website als Stadtführer auffrischt.',
+    introPatumbah1: 'Warum gönnst du dir nicht ein romantisches Fotoshooting und schaffst wunderschöne Erinnerungen, die du für immer bewahren kannst?',
+    introPatumbah2: 'Zürich hat so viele wunderschöne Parks, die die perfekte Kulisse für ein Fotoshooting bieten. Wir hatten besonderes Glück, noch so viele Magnolienblüten zu finden – sie verleihen diesen schönen Fotos einen zusätzlichen Hauch von Magie.',
     introBeautyMeetsNature: 'Manchmal braucht es nur ein Model, eine schöne Location und die Blitzausrüstung. Ich liebe es, mit dem Zusammenspiel von Menschen und Objekten zu experimentieren, unerwartete Kombinationen auszuprobieren und etwas Einzigartiges zu schaffen.'
   };
 
