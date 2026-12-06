@@ -106,6 +106,78 @@
     });
   }
 
+  /* ---------- lightbox (Graphic page): click an image to enlarge it, click again to put it back ---------- */
+  var zoomImgs = document.querySelectorAll('.gallery-zoom .shot > img');
+  if (zoomImgs.length) {
+    var box = null;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var place = function (el, r) {
+      el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+      el.style.width = r.width + 'px'; el.style.height = r.height + 'px';
+    };
+    // the image at 80% of the screen, centred, keeping its shape
+    var bigRect = function (img) {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var ratio = img.naturalWidth / img.naturalHeight || img.width / img.height;
+      var w = Math.min(vw * 0.8, vh * 0.8 * ratio), h = w / ratio;
+      return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
+    };
+    var openBox = function (img) {
+      if (box) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'lightbox';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      wrap.setAttribute('aria-label', img.alt);
+      wrap.tabIndex = -1;
+      var big = document.createElement('img');
+      big.className = 'lightbox-img';
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      wrap.appendChild(big);
+      document.body.appendChild(wrap);
+      place(big, img.getBoundingClientRect());
+      img.style.visibility = 'hidden';
+      box = { wrap: wrap, big: big, img: img };
+      big.getBoundingClientRect(); // start the animation from the image's place in the gallery
+      wrap.classList.add('is-open');
+      place(big, bigRect(img));
+      wrap.addEventListener('click', closeBox);
+      // the page stays where it is while an image is open
+      wrap.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+      wrap.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      wrap.focus({ preventScroll: true });
+    };
+    var closeBox = function () {
+      if (!box || box.closing) return;
+      var b = box;
+      b.closing = true;
+      b.wrap.classList.remove('is-open');
+      place(b.big, b.img.getBoundingClientRect());
+      var done = function () {
+        if (!b.wrap.parentNode) return;
+        b.wrap.parentNode.removeChild(b.wrap);
+        b.img.style.visibility = '';
+        b.img.focus({ preventScroll: true });
+        box = null;
+      };
+      if (reduceMotion.matches) done();
+      else { b.big.addEventListener('transitionend', done); setTimeout(done, 800); }
+    };
+    Array.prototype.forEach.call(zoomImgs, function (img) {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.addEventListener('click', function () { openBox(img); });
+      img.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openBox(img); }
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (box && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); closeBox(); }
+    });
+    window.addEventListener('resize', function () { if (box && !box.closing) place(box.big, bigRect(box.img)); });
+  }
+
   /* ---------- photo filters (Photo page) ---------- */
   var gallery = document.querySelector('.gallery');
   if (gallery) {

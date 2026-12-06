@@ -445,6 +445,29 @@ p { margin: 0; }
 .shot-link:focus-visible { outline-offset: -4px; }
 .shot-link img { transition: transform .4s var(--ease); }
 .shot-link:hover img, .shot-link:focus-visible img { transform: scale(1.03); }
+/* Graphic page: images zoom slightly on hover and open big on click (js/main.js) */
+.gallery-zoom .shot > img { transition: transform .4s var(--ease); cursor: zoom-in; }
+.gallery-zoom .shot > img:hover, .gallery-zoom .shot > img:focus-visible { transform: scale(1.03); }
+.gallery-zoom .shot > img:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0);
+  cursor: zoom-out;
+  transition: background-color .5s cubic-bezier(.65, 0, .35, 1);
+}
+.lightbox.is-open { background: rgba(0, 0, 0, .8); }
+.lightbox:focus { outline: none; }
+.lightbox-img {
+  position: fixed;
+  max-width: none;
+  border-radius: 20px;
+  object-fit: contain;
+  transition: left .5s, top .5s, width .5s, height .5s, border-radius .5s;
+  transition-timing-function: cubic-bezier(.65, 0, .35, 1);
+}
+.lightbox.is-open .lightbox-img { border-radius: 8px; }
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -551,7 +574,7 @@ p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fan-stage, .fan-card, .work-media, .shot-link img, .portrait-img, .portrait::before { transition: none; }
+  .fan-stage, .fan-card, .work-media, .shot-link img, .portrait-img, .portrait::before, .gallery-zoom .shot > img, .lightbox, .lightbox-img { transition: none; }
   .portrait:hover .portrait-img { transform: none; }
   .portrait:hover::before { transform: scale(.94); }
 }
