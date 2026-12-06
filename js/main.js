@@ -228,6 +228,7 @@
     aboutMe: 'Über mich',
     aboutHeading: 'Sei kreativ, liebe deine Arbeit, überrasche dich selbst und das Publikum.',
     aboutText: 'Ob Fotografie oder Video, Grafikdesign oder digitale Lösungen – ich liebe es, Menschen und Marken visuell einzufangen, um ihnen mehr Sichtbarkeit und Authentizität zu verleihen und Momente zu schaffen, die in Erinnerung bleiben.',
+    contact: 'Kontakt aufnehmen',
     filterLabel: 'Nach Kategorie filtern', all: 'Alle', portraits: 'Porträts', branding: 'Branding',
     events: 'Events', wedding: 'Hochzeit', sport: 'Sport', fashion: 'Fashion', noItems: 'Noch keine Projekte in dieser Kategorie.',
     print: 'Print',

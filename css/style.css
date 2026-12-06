@@ -33,6 +33,18 @@ p { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .muted { color: var(--muted); }
 
+/* buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 15px;
+}
+.btn-dark { background: var(--ink); color: var(--paper); }
+.btn-dark:hover { background: #333; color: var(--paper); }
 
 /* ---------- hero ---------- */
 /* blue panels stop at 1200px and sit centred on large screens */
@@ -352,6 +364,7 @@ p { margin: 0; }
 .about-text { flex: 999 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .about-text h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.05; letter-spacing: -0.025em; }
 .about-text p { font-size: 18px; line-height: 1.65; color: #353C45; max-width: 620px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 
 /* ---------- footer ---------- */
 .footer {
