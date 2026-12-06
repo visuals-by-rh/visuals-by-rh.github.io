@@ -179,6 +179,9 @@ p { margin: 0; }
 .card-video { border-radius: inherit; }
 /* the video covers the whole card: no card colour to peek out at its soft edges */
 .fan-card:has(.card-video) { background: none; }
+/* a still of the video covers the card until Vimeo reports that it plays (js/main.js) */
+.card-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; }
+.card-video.is-playing .card-poster { opacity: 0; }
 .card-video iframe, .work-video iframe { position: absolute; border: 0; pointer-events: none; }
 /* card: an upright 9:16 video, full card width, cropped top and bottom to the square card;
    moved down 8% of the card so the ring at the top isn't cut off */

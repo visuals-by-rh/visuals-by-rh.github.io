@@ -79,6 +79,33 @@
     });
   }
 
+  /* ---------- video stills: hide a card's still once its Vimeo video plays ---------- */
+  var stills = document.querySelectorAll('.card-video');
+  if (stills.length) {
+    var listen = function (frame) {
+      ['timeupdate', 'playProgress'].forEach(function (ev) {
+        frame.contentWindow.postMessage(JSON.stringify({ method: 'addEventListener', value: ev }), 'https://player.vimeo.com');
+      });
+    };
+    Array.prototype.forEach.call(stills, function (box) {
+      var frame = box.querySelector('iframe');
+      if (frame) frame.addEventListener('load', function () { listen(frame); });
+    });
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://player.vimeo.com') return;
+      var data = e.data;
+      if (typeof data === 'string') { try { data = JSON.parse(data); } catch (err) { return; } }
+      Array.prototype.forEach.call(stills, function (box) {
+        var frame = box.querySelector('iframe');
+        if (!frame || frame.contentWindow !== e.source) return;
+        if (data.event === 'ready') listen(frame);
+        else if (data.event === 'timeupdate' || data.event === 'playProgress') {
+          box.classList.add('is-playing');
+        }
+      });
+    });
+  }
+
   /* ---------- photo filters (Photo page) ---------- */
   var gallery = document.querySelector('.gallery');
   if (gallery) {
