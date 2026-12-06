@@ -48,6 +48,7 @@ Photos appear in the order they're listed. A new filter needs a button in `.filt
 On a category page, add a figure at the top of `.gallery` (see the logo animation on `graphic/index.html`):
 `<figure class="shot shot-video" data-tags="…"><div class="video-frame"><iframe src="https://player.vimeo.com/video/<ID>?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="…" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div></figure>`.
 Add `<figcaption>Title</figcaption>` after the `.video-frame` to show a title below the video (see `video/index.html`). Videos span the full gallery width; `.video-frame` is 16:9 (give it another `aspect-ratio` for square or vertical videos). `dnt=1` keeps Vimeo from setting tracking cookies.
+On the Video page the gallery is a collage (`.gallery.video-grid`, 12 columns): give each video figure a position class — `v-left`, `v-left-in`, `v-mid`, `v-right` for wide videos, `v-tall` (plus `is-tall` on its `.video-frame`) for upright 9:16 videos.
 
 ## Adding a project page
 
