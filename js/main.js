@@ -181,6 +181,7 @@
     introLino: 'Es war eine Freude, Lino für seine neuen Business-Porträts zu fotografieren, mit denen er seine Website als Stadtführer auffrischt.',
     introPatumbah1: 'Warum gönnst du dir nicht ein romantisches Fotoshooting und schaffst wunderschöne Erinnerungen, die du für immer bewahren kannst?',
     introPatumbah2: 'Zürich hat so viele wunderschöne Parks, die die perfekte Kulisse für ein Fotoshooting bieten. Wir hatten besonderes Glück, noch so viele Magnolienblüten zu finden – sie verleihen diesen schönen Fotos einen zusätzlichen Hauch von Magie.',
+    introFashionOclock: 'Eine perfekte Verbindung aus Stil, Eleganz und starkem Ausdruck. Detailreich, einzigartig und inspirierend.',
     introBeautyMeetsNature: 'Manchmal braucht es nur ein Model, eine schöne Location und die Blitzausrüstung. Ich liebe es, mit dem Zusammenspiel von Menschen und Objekten zu experimentieren, unerwartete Kombinationen auszuprobieren und etwas Einzigartiges zu schaffen.'
   };
 
