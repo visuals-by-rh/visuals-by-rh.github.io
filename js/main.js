@@ -183,6 +183,7 @@
     introPatumbah2: 'Zürich hat so viele wunderschöne Parks, die die perfekte Kulisse für ein Fotoshooting bieten. Wir hatten besonderes Glück, noch so viele Magnolienblüten zu finden – sie verleihen diesen schönen Fotos einen zusätzlichen Hauch von Magie.',
     introFashionOclock: 'Eine perfekte Verbindung aus Stil, Eleganz und starkem Ausdruck. Detailreich, einzigartig und inspirierend.',
     introGirlsFun: 'Wenn du ein schlichtes Outfit trägst und ihm das gewisse Etwas verleihen möchtest, ist das wahrscheinlich genau das Richtige für dich.',
+    introWakeboard: 'Was für ein Gefühl … Selbst als Zuschauerin spürte ich die Aufregung und Konzentration vor jedem Sprung.',
     introBeautyMeetsNature: 'Manchmal braucht es nur ein Model, eine schöne Location und die Blitzausrüstung. Ich liebe es, mit dem Zusammenspiel von Menschen und Objekten zu experimentieren, unerwartete Kombinationen auszuprobieren und etwas Einzigartiges zu schaffen.'
   };
 
