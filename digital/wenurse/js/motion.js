@@ -100,7 +100,22 @@ export class MotionReader {
 export class MotionInput {
   constructor(video) { this.video = video; this.reader = new MotionReader(); this.lm = null; this.on = false; }
 
-  async start(onStatus) {
+  /** Lädt die zwei grossen Dateien und meldet den Fortschritt in Bytes. */
+  async download(onProgress) {
+    const files = [['vision_wasm_internal.wasm', 13793926], ['pose_landmarker_lite.task', 5777746]];
+    const total = files.reduce((a, f) => a + f[1], 0); let got = 0;
+    onProgress(0, total);
+    return Promise.all(files.map(async ([name, size]) => {
+      const r = await fetch(V + name); if (!r.ok) throw new Error(name + ' ' + r.status);
+      const data = [], reader = r.body.getReader();
+      for (;;) { const { done, value } = await reader.read(); if (done) break; data.push(value); got += value.length; onProgress(Math.min(got, total), total); }
+      const out = new Uint8Array(data.reduce((a, d) => a + d.length, 0)); let o = 0;
+      for (const d of data) { out.set(d, o); o += d.length; }
+      return out;
+    }));
+  }
+
+  async start(onStatus, onProgress = () => {}) {
     if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('no camera api'), { name: 'NoCameraApi' });
     onStatus('Kamera wird gestartet …');
     this.stream = await navigator.mediaDevices.getUserMedia({
@@ -110,14 +125,16 @@ export class MotionInput {
     this.stream.getVideoTracks()[0].addEventListener('ended', () => this.onEnded?.());
     await this.video.play();
     if (!this.pose) {
-      onStatus('Bewegungserkennung wird geladen (ca. 20 MB, nur beim ersten Mal) …');
-      const { PoseLandmarker } = await import(V + 'vision_bundle.mjs');
-      const files = { wasmLoaderPath: V + 'vision_wasm_internal.js', wasmBinaryPath: V + 'vision_wasm_internal.wasm' };
+      onStatus('Bewegungserkennung wird geladen');
+      const [{ PoseLandmarker }, [wasm, model]] = await Promise.all([import(V + 'vision_bundle.mjs'), this.download(onProgress)]);
+      const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
+      const files = { wasmLoaderPath: V + 'vision_wasm_internal.js', wasmBinaryPath: wasmUrl };
       const make = delegate => PoseLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: V + 'pose_landmarker_lite.task', delegate },
+        baseOptions: { modelAssetBuffer: model.slice(), delegate },
         runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5,
       });
       this.pose = await make('GPU').catch(e => { console.warn('GPU nicht verfügbar, nehme CPU', e); return make('CPU'); });
+      URL.revokeObjectURL(wasmUrl);
     }
     this.on = true; this.lastTime = -1; this.stamp = 0;
     this.reader.reset();
@@ -171,7 +188,7 @@ export class MotionInput {
         if (!vis(i) || !vis(j)) continue;
         g.beginPath(); g.moveTo(...P(i)); g.lineTo(...P(j)); g.stroke();
       }
-      const [nx, ny] = P(NOSE); g.fillStyle = '#ff5a4e'; g.beginPath(); g.arc(nx, ny, w / 38, 0, 7); g.fill();
+      const [nx, ny] = P(NOSE); g.lineWidth = w / 110; g.beginPath(); g.arc(nx, ny, w / 24, 0, 7); g.stroke();
     }
   }
 }

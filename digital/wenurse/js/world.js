@@ -1,9 +1,10 @@
 // Spitalgang, Kurven und Hindernisse.
 import * as THREE from 'three';
-import { mat, box, ball, cyl, add, canvasTexture, heart, Doctor, Orderly } from './characters.js';
+import { mat, box, ball, cyl, add, canvasTexture, heart, Doctor, Staff, Dog } from './characters.js';
 import { CHUNK, WIDTH, LANE, at } from './levels.js';
 
 const H = 4.3, W = WIDTH, unit = new THREE.BoxGeometry(1, 1, 1), plane = new THREE.PlaneGeometry(1, 1);
+const RED = '#FF6761';
 const FONT = '"Fredoka", "Arial Rounded MT Bold", sans-serif';
 
 function slab(p, w, h, d, m, x, y, z, shadow = false) {
@@ -31,11 +32,11 @@ function arrowPath(g, w, h) { // zeigt nach rechts
 let shared;
 function common() {
   if (shared) return shared;
-  const arrow = canvasTexture(256, 256, (g, w, h) => { g.fillStyle = '#ffd23f'; g.strokeStyle = '#16323a'; g.lineWidth = 12; g.lineJoin = 'round'; arrowPath(g, w, h); g.fill(); g.stroke(); });
-  const board = dir => canvasTexture(1024, 384, (g, w, h) => {
-    g.fillStyle = '#16323a'; g.beginPath(); g.roundRect(0, 0, w, h, 50); g.fill();
-    g.fillStyle = '#ffd23f'; g.save(); if (dir < 0) { g.translate(w, 0); g.scale(-1, 1); }
-    for (let i = 0; i < 3; i++) { g.save(); g.translate(40 + i * 315, 34); arrowPath(g, 316, 316); g.fill(); g.restore(); }
+  const arrow = canvasTexture(256, 256, (g, w, h) => { g.fillStyle = RED; arrowPath(g, w, h); g.fill(); });
+  const board = dir => canvasTexture(512, 384, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(0, 0, w, h, 50); g.fill();
+    g.fillStyle = RED; g.save(); if (dir < 0) { g.translate(w, 0); g.scale(-1, 1); }
+    g.translate(66, 12); arrowPath(g, 380, 360); g.fill();
     g.restore();
   });
   const posters = [['#ff5a4e', 'Hände\nwaschen!'], ['#12a5a8', 'Bitte nicht\nrennen'], ['#6b5bb0', 'Pssst!\nRuhezone'], ['#f2a65a', 'Heute:\nHafersuppe']].map(([c, t]) => flat(canvasTexture(256, 340, (g, w, h) => {
@@ -44,6 +45,18 @@ function common() {
     t.split('\n').forEach((l, i) => g.fillText(l, w / 2, 225 + i * 50));
   })));
   return shared = { arrow: flat(arrow), board: { '-1': flat(board(-1)), 1: flat(board(1)) }, posters };
+}
+
+let shapes;
+function itemShapes() {
+  if (shapes) return shapes;
+  const h = new THREE.Shape(), b = new THREE.Shape();
+  b.moveTo(0.1, 0.5); h.moveTo(0, -0.34); h.bezierCurveTo(-0.55, 0.02, -0.4, 0.42, -0.17, 0.36); h.bezierCurveTo(-0.07, 0.34, 0, 0.26, 0, 0.18);
+  h.bezierCurveTo(0, 0.26, 0.07, 0.34, 0.17, 0.36); h.bezierCurveTo(0.4, 0.42, 0.55, 0.02, 0, -0.34);
+  for (const [x, y] of [[-0.28, -0.06], [-0.04, -0.06], [-0.12, -0.5], [0.28, 0.1], [0.04, 0.1], [0.2, 0.5]]) b.lineTo(x, y);
+  const ex = (s, d) => new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 4, curveSegments: 14 }).translate(0, 0, -d / 2);
+  const glow = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.35 });
+  return shapes = { heart: ex(h, 0.12), bolt: ex(b, 0.1), ring: new THREE.TorusGeometry(0.72, 0.035, 8, 36), red: glow('#ff4f66'), yellow: glow('#ffc21a') };
 }
 
 export class World {
@@ -67,6 +80,7 @@ export class World {
       this.put(g, c.s, c.s + CHUNK);
     });
     for (const ev of level.events) if (ev.type !== 'turn') this.obstacle(ev);
+    for (const it of level.items) this.item(it);
     this.particles();
   }
   put(g, a, b) { this.root.add(g); g.visible = false; this.items.push({ g, a, b }); }
@@ -127,7 +141,7 @@ export class World {
     const M = -CHUNK / 2, ev = c.ev;
     this.floor(g, W, CHUNK, 0, M); this.roof(g, W, CHUNK, 0, M); this.lanes(g);
     for (const k of [-1, 1]) {
-      if (ev?.type === 'bed') { // Weggabelung
+      if (ev?.type === 'bed' || ev?.type === 'dog') { // Weggabelung
         this.wall(g, k, 0, -1.9); this.wall(g, k, -6.1, -CHUNK);
         slab(g, 0.2, H - 3.2, 4.2, mat(this.t.wall), k * (W / 2 + 0.1), 3.2 + (H - 3.2) / 2, M);
         const x = k * (W / 2 + 5);
@@ -140,7 +154,7 @@ export class World {
         else if (!c.exit) this.decorate(g, k);
       }
     }
-    if (c.arrow) for (let j = 0; j < 2; j++) pic(g, 1.7, 1.7, common().arrow, c.arrow * LANE, 0.03, -2 - j * 4, c.arrow > 0 ? 0 : Math.PI, -Math.PI / 2);
+    if (c.arrow) pic(g, 2, 2, common().arrow, c.arrow * LANE, 0.03, -4, c.arrow > 0 ? 0 : Math.PI, -Math.PI / 2);
     if (i % 7 === 3 && !ev) {
       const names = ['Radiologie', 'Notaufnahme', 'Station B', 'Cafeteria', 'Labor', 'Geburtshilfe'];
       box(g, 3, 0.75, 0.12, this.t.rail, 0, 3.65, -1); pic(g, 2.9, 0.72, sign(names[(i / 7 | 0) % 6], this.t.rail, this.cfg.n % 3 ? '#fff' : '#16323a'), 0, 3.65, -0.93);
@@ -152,8 +166,7 @@ export class World {
     const m = -W / 2;
     this.floor(g, W, W, 0, m); this.roof(g, W, W, 0, m);
     this.endWall(g, W + 0.4, 0, -W); this.wall(g, -dir, 0, -W);
-    box(g, 5.4, 2.05, 0.1, '#16323a', 0, 2.55, -W + 0.06); pic(g, 5.2, 1.95, common().board[dir], 0, 2.55, -W + 0.13);
-    pic(g, 1.7, 1.7, common().arrow, dir * LANE, 0.03, -1.2, dir > 0 ? 0 : Math.PI, -Math.PI / 2);
+    box(g, 2.9, 2.2, 0.1, '#ffffff', 0, 2.6, -W + 0.06); pic(g, 2.8, 2.1, common().board[dir], 0, 2.6, -W + 0.13);
   }
   exit(g) {
     this.endWall(g, W, 0, -CHUNK);
@@ -189,19 +202,42 @@ export class World {
     });
   }
   make_iv(g, ev) {
-    cyl(g, 0.045, 0.045, W, '#8fa2ab', 0, 3.6, 0, { r: [0, 0, Math.PI / 2] });
-    for (const x of [-3, 0, 3]) cyl(g, 0.03, 0.03, 0.7, '#8fa2ab', x, 3.95, 0);
-    ev.bags = [];
-    const cols = ['#ff5a6e', '#ffd23f', '#6ec6ff', '#ff5a6e', '#7ddf8a', '#ffd23f', '#6ec6ff', '#ff5a6e'];
-    for (let i = 0; i < 8; i++) {
-      const b = new THREE.Group(), drop = 1.42 + (i % 3) * 0.1; b.position.set(-3.2 + i * 0.914, 3.6, (i % 2) * 0.16 - 0.08); g.add(b);
+    // Stange nur über den versperrten Spuren
+    const all = ev.lanes.length === 3, x0 = all ? -W / 2 : Math.min(...ev.lanes) < 0 ? -W / 2 : -LANE / 2, x1 = all ? W / 2 : x0 < -3 ? LANE / 2 : W / 2, len = x1 - x0;
+    cyl(g, 0.045, 0.045, len, '#8fa2ab', (x0 + x1) / 2, 3.6, 0, { r: [0, 0, Math.PI / 2] });
+    for (const t of [0.12, 0.5, 0.88]) cyl(g, 0.03, 0.03, 0.7, '#8fa2ab', x0 + len * t, 3.95, 0);
+    const cols = ['#4fd0a5', '#2fb3b8', '#2b8fd0', '#1f5fae', '#173f86'], n = all ? 8 : 5;
+    ev.bags = Array.from({ length: n }, (_, i) => {
+      const b = new THREE.Group(), drop = 1.42 + (i % 3) * 0.1; b.position.set(x0 + len * (i + 0.5) / n, 3.6, (i % 2) * 0.16 - 0.08); g.add(b);
       cyl(b, 0.012, 0.012, drop, '#5b7480', 0, -drop / 2, 0);
-      box(b, 0.52, 0.72, 0.17, mat('#ffffff', { transparent: true, opacity: 0.5 }), 0, -drop - 0.34, 0, { round: 0.08 });
-      box(b, 0.45, 0.48, 0.14, cols[i], 0, -drop - 0.43, 0, { round: 0.07 });
+      box(b, 0.52, 0.72, 0.17, mat('#ffffff', { transparent: true, opacity: 0.28 }), 0, -drop - 0.34, 0, { round: 0.08 });
+      box(b, 0.45, 0.48, 0.14, cols[(i * 2 + 1) % 5], 0, -drop - 0.43, 0, { round: 0.07 });
       cyl(b, 0.025, 0.04, 0.14, '#ffffff', 0, -drop - 0.76, 0);
-      ev.bags.push(b);
-    }
+      return b;
+    });
   }
+  make_talk(g, ev) {
+    const m = (ev.lanes[0] + ev.lanes[1]) / 2 * LANE, looks = [{ skin: '#8d5a3c', hair: '#2b1d16', style: 'bun' }, { skin: '#f6cdb0', hair: '#e0a94a', style: 'tail', iris: '#4f8fb8' }, { skin: '#e0a57e', hair: '#5a3a28', style: 'short' }];
+    const skip = Math.random() * 3 | 0;
+    ev.staff = looks.filter((_, i) => i !== skip).map((l, i) => {
+      const n = new Staff(l), k = i ? 1 : -1; n.root.position.x = m + k * 0.72; g.add(n.root); n.k = k;
+      n.root.rotation.y = k > 0 ? Math.PI / 2 + 0.45 : -Math.PI / 2 - 0.45; return n;
+    });
+    box(ev.staff[0].arms[1].el, 0.26, 0.34, 0.03, '#8fd6c4', 0, -0.32, -0.08, { r: [-0.5, 0, 0] });
+    const text = ['Bla bla bla …', 'Kafi?', 'Und dann sagt er …', 'Wer hat Spätdienst?'][Math.random() * 4 | 0];
+    ev.talk = pic(g, 1.9, 0.48, sign(text, '#ffffff', '#16323a'), m, 2.35, 0);
+  }
+  make_dog(g, ev) { ev.dog = new Dog(); ev.dog.root.rotation.y = Math.PI / 2; ev.dog.root.position.x = 11; g.add(ev.dog.root); }
+
+  item(it) {
+    const g = it.g = new THREE.Group(), p = at(this.path, it.s, it.lane * LANE), bolt = it.type === 'bolt', S = itemShapes();
+    g.position.set(p.x, 1.05, p.z); g.rotation.y = -p.h; it.h = -p.h;
+    const m = new THREE.Mesh(bolt ? S.bolt : S.heart, bolt ? S.yellow : S.red); m.castShadow = true; g.add(m);
+    if (bolt) add(g, S.ring, S.yellow, 0, 0, 0, { shadow: false });
+    this.put(g, it.s, it.s + 12);
+  }
+  take(it) { it.taken = true; it.g.removeFromParent(); }
+
   make_bed(g, ev) {
     const b = ev.bed = new THREE.Group(); b.rotation.y = ev.dir > 0 ? 0 : Math.PI; g.add(b);
     for (const x of [-1.1, 1.1]) for (const z of [-0.45, 0.45]) { cyl(b, 0.035, 0.035, 0.35, '#8fa2ab', x, 0.3, z); ball(b, 0.1, '#22303a', x, 0.1, z); }
@@ -211,7 +247,7 @@ export class World {
     ball(b, 0.22, '#f3bf9b', 0.9, 0.86, 0); ball(b, 0.225, '#5a3a28', 0.96, 0.9, 0, { s: [0.9, 0.9, 1] });
     box(b, 1.75, 0.3, 1.08, '#ff7ab0', -0.35, 0.74, 0, { round: 0.13 }); box(b, 0.25, 0.32, 1.1, '#ffffff', 0.45, 0.75, 0, { round: 0.12 });
     for (const z of [-0.14, 0.14]) box(b, 0.12, 0.2, 0.12, '#ff7ab0', -1.1, 0.93, z, { round: 0.05 });
-    const o = ev.pusher = new Orderly(); o.root.rotation.y = -Math.PI / 2; o.root.position.x = -2.0; b.add(o.root);
+    const o = ev.pusher = new Staff({ skin: '#e8b08a', hair: '#d9a63a', style: 'short', iris: '#3f7a5a' }); o.root.rotation.y = -Math.PI / 2; o.root.position.x = -2.0; b.add(o.root);
     b.position.x = -ev.dir * 9;
   }
   make_doctor(g, ev) {
@@ -225,6 +261,17 @@ export class World {
     if (ev.type === 'bed') {
       ev.x = ev.dir * (0.9 - Math.min(26, Math.max(-14, d)) * 0.38); ev.bed.position.x = ev.x;
       const o = ev.pusher; o.phase += dt * 8; o.pose({ run: 0.7 }); for (const a of o.arms) { a.sh.rotation.set(1.25, 0, 0); a.el.rotation.x = 0.25; }
+    } else if (ev.type === 'dog') { // von rechts nach links, der Verband spannt sich quer über den Gang
+      ev.dog.root.position.x = -1.5 + Math.min(27, Math.max(-22, d)) * 0.42; ev.dog.run(dt);
+    } else if (ev.type === 'talk') {
+      ev.staff.forEach((n, i) => {
+        n.pose({ run: 0, hit: ev.hit ? 0.8 : 0 }); if (ev.hit) return;
+        const say = Math.sin(this.time * 1.1 + i * Math.PI) > 0, w = Math.sin(this.time * 7 + i);
+        n.head.rotation.x = say ? w * 0.09 : 0.05; n.mouth.scale.y = say ? 0.7 + w * 0.5 : 0.35;
+        n.arms[0].sh.rotation.x = say ? 0.75 + w * 0.25 : 0.2; n.arms[0].el.rotation.x = 1.1;
+        n.arms[1].sh.rotation.x = 0.35; n.arms[1].el.rotation.x = i ? 0.3 : 1.2;
+      });
+      ev.talk.visible = !ev.hit && d > -1; ev.talk.position.y = 2.4 + Math.sin(this.time * 3) * 0.05;
     } else if (ev.type === 'iv') {
       ev.bags.forEach((b, i) => { b.rotation.x = Math.sin(this.time * 2 + i) * 0.06 + (ev.swing || 0) * Math.sin(this.time * 9 + i); b.rotation.z = Math.sin(this.time * 1.6 + i * 2) * 0.05; });
       if (ev.swing) ev.swing *= Math.exp(-dt * 1.2);
@@ -267,6 +314,7 @@ export class World {
   }
   update(dt, s) {
     this.time += dt;
+    for (const it of this.level.items) if (!it.taken && it.g.visible) { it.g.rotation.y = it.h + Math.sin(this.time * 2.4 + it.s) * 0.7; it.g.position.y = 1.05 + Math.sin(this.time * 3 + it.s) * 0.1; }
     for (const it of this.items) it.g.visible = it.b > s - 14 && it.a < s + 78;
     for (const b of this.bits) if (b.life > 0) {
       b.life -= dt; b.v.y -= 9 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7;

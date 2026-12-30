@@ -46,6 +46,9 @@ const pattern = (bg, fg, fn, rx, ry) => {
   return new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide });
 };
 
+export const NAVY = '#00004B';
+const glint = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+
 class Human {
   constructor(c) {
     this.c = c;
@@ -72,13 +75,27 @@ class Human {
     ball(this.head, 0.3, c.skin, 0, 0.24, 0, { s: [1, 1.02, 0.96] });
     for (const k of [-1, 1]) {
       ball(this.head, 0.06, c.skin, k * 0.29, 0.22, 0);
-      ball(this.head, 0.042, '#16323a', k * 0.105, 0.27, -0.27, { s: [1, 1.35, 0.6] });
+      this.eye(k, c);
       ball(this.head, 0.05, '#ff9d8c', k * 0.175, 0.17, -0.235, { s: [1, 0.7, 0.5] });
     }
     ball(this.head, 0.045, c.skin, 0, 0.2, -0.3);
     this.mouth = ball(this.head, 0.05, '#8c2f39', 0, 0.115, -0.265, { s: [1.1, 0.6, 0.5] });
     this.phase = 0; this.hip = 0.84;
     this.pose({ run: 0 });
+  }
+
+  eye(k, c) {
+    const e = new THREE.Group(); e.position.set(k * 0.112, 0.275, -0.252); e.rotation.y = -k * 0.3; this.head.add(e);
+    const o = { shadow: false };
+    ball(e, 0.07, '#ffffff', 0, 0, 0, { s: [1, 1.08, 0.5], ...o });
+    ball(e, 0.045, c.iris || '#5b3a22', -k * 0.006, -0.004, -0.02, { s: [1, 1.08, 0.5], ...o });
+    ball(e, 0.026, '#14100e', -k * 0.006, -0.004, -0.034, { s: [1, 1.08, 0.5], ...o });
+    ball(e, 0.0115, glint, 0.012, 0.017, -0.046, o);
+    // Oberlid mit Wimpernrand und Braue
+    const lid = cached('lid', () => new THREE.SphereGeometry(0.077, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.36));
+    add(e, lid, c.lid || c.skin, 0, 0, 0, { s: [1, 1.08, 0.58], r: [-0.12, 0, 0], ...o });
+    add(e, cached('lash', () => new THREE.TorusGeometry(0.066, 0.0065, 6, 18, Math.PI * 0.74)), '#2a1c16', 0, 0.006, -0.027, { r: [0, 0, Math.PI * 0.13], ...o });
+    cap(e, 0.013, 0.085, c.brow || '#4a2c1c', 0, 0.115, -0.005, { r: [0, 0, Math.PI / 2 + k * 0.12], ...o });
   }
 
   /** run: 0..1, duck: 0..1, air: 0..1, lean: seitlich, hit: 0..1 */
@@ -102,40 +119,44 @@ class Human {
   }
 }
 
-export class Nurse extends Human {
-  constructor() {
-    super({ skin: '#f3bf9b', leg: '#0d8f94', shoe: '#ffffff', sleeve: '#12a5a8' });
-    const t = this.torso, h = this.head, hair = '#7a3420';
-    cyl(t, 0.24, 0.29, 0.56, '#12a5a8', 0, 0.28, 0, { s: [1, 1, 0.78] });
-    ball(t, 0.245, '#12a5a8', 0, 0.54, 0, { s: [1.08, 0.5, 0.8] });
-    cyl(t, 0.29, 0.36, 0.2, '#12a5a8', 0, -0.05, 0, { s: [1, 1, 0.82] });
-    // weisse Schürze mit Schleife hinten
-    box(t, 0.4, 0.5, 0.05, '#ffffff', 0, 0.12, -0.25);
-    cyl(t, 0.292, 0.296, 0.09, '#ffffff', 0, 0.1, 0, { s: [1.02, 1, 0.84] });
-    for (const k of [-1, 1]) {
-      ball(t, 0.11, '#ffffff', k * 0.12, 0.12, 0.27, { s: [1.15, 0.75, 0.4], r: [0, 0, k * 0.35] });
-      box(t, 0.07, 0.26, 0.03, '#ffffff', k * 0.06, -0.04, 0.29, { r: [0.12, 0, k * 0.2] });
-    }
-    ball(t, 0.06, '#ffffff', 0, 0.11, 0.3);
-    // Haare, Dutt, Haube mit Herz
+/** Dunkelblauer Kasack mit weissem Rand, dazu weisse Hosen. */
+function kasack(t) {
+  cyl(t, 0.24, 0.28, 0.56, NAVY, 0, 0.28, 0, { s: [1, 1, 0.8] });
+  ball(t, 0.245, NAVY, 0, 0.54, 0, { s: [1.1, 0.5, 0.82] });
+  cyl(t, 0.28, 0.325, 0.24, NAVY, 0, -0.1, 0, { s: [1, 1, 0.84] });
+  cyl(t, 0.328, 0.331, 0.035, '#ffffff', 0, -0.225, 0, { s: [1, 1, 0.84] });
+  for (const k of [-1, 1]) box(t, 0.035, 0.2, 0.03, '#ffffff', k * 0.045, 0.53, -0.2, { r: [0.25, 0, -k * 0.45] });
+  box(t, 0.12, 0.02, 0.03, '#ffffff', 0.12, 0.36, -0.215); box(t, 0.02, 0.09, 0.02, '#ff5a4e', 0.14, 0.4, -0.225);
+}
+
+export class Staff extends Human {
+  constructor({ skin = '#f3bf9b', hair = '#7a3420', style = 'bun', iris } = {}) {
+    super({ skin, leg: '#f4f7fa', shoe: '#ff6761', sleeve: NAVY, brow: hair, iris });
+    const h = this.head; kasack(this.torso);
     ball(h, 0.325, hair, 0, 0.275, 0.055, { s: [1.02, 1, 0.95] });
-    ball(h, 0.15, hair, 0, 0.34, 0.37);
-    const ring = new THREE.TorusGeometry(0.1, 0.035, 8, 20);
-    add(h, ring, '#ff5a4e', 0, 0.33, 0.29);
+    if (style === 'bun') { ball(h, 0.15, hair, 0, 0.34, 0.37); add(h, new THREE.TorusGeometry(0.1, 0.035, 8, 20), '#ff5a4e', 0, 0.33, 0.29); }
+    if (style === 'tail') { ball(h, 0.12, hair, 0, 0.4, 0.36); cap(h, 0.085, 0.3, hair, 0, 0.16, 0.42, { r: [-0.25, 0, 0] }); }
+  }
+}
+
+export class Nurse extends Staff {
+  constructor() {
+    super();
+    const t = this.torso, h = this.head;
     cyl(h, 0.29, 0.22, 0.22, '#ffffff', 0, 0.62, 0.06, { s: [1, 1, 0.7], r: [0.16, 0, 0] });
-    const hm = new THREE.MeshLambertMaterial({ transparent: true, map: canvasTexture(64, 64, g => { g.fillStyle = '#ff5a4e'; heart(g, 32, 32, 20); }) });
-    for (const [z, r] of [[-0.15, Math.PI], [0.275, 0]]) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.19), hm); m.position.set(0, 0.63, z); m.rotation.y = r; h.add(m);
-    }
+    const hm = c => new THREE.MeshLambertMaterial({ transparent: true, map: canvasTexture(64, 64, g => { g.fillStyle = c; heart(g, 32, 32, 20); }) });
+    const red = hm('#ff5a4e'), pic = (p, m, s, x, y, z, r) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(s, s), m); q.position.set(x, y, z); q.rotation.y = r; p.add(q); };
+    pic(h, red, 0.19, 0, 0.63, -0.15, Math.PI); pic(h, red, 0.19, 0, 0.63, 0.275, 0);
+    pic(t, hm('#ffffff'), 0.26, 0, 0.33, 0.235, 0);
     // Stethoskop
-    add(t, new THREE.TorusGeometry(0.15, 0.022, 8, 24), '#16323a', 0, 0.6, -0.02, { r: [1.3, 0, 0] });
-    ball(t, 0.045, '#ffd23f', 0.08, 0.38, -0.27);
+    add(t, new THREE.TorusGeometry(0.15, 0.022, 8, 24), '#8fd6c4', 0, 0.6, -0.02, { r: [1.3, 0, 0] });
+    ball(t, 0.045, '#ffd23f', -0.08, 0.38, -0.25);
   }
 }
 
 export class Patient extends Human {
   constructor() {
-    super({ skin: '#f7cfae', leg: '#f7cfae', shoe: '#ff7ab0', sleeve: '#ffd23f' });
+    super({ skin: '#f7cfae', leg: '#f7cfae', shoe: '#ff7ab0', sleeve: '#ffd23f', iris: '#4f8fb8', brow: '#b4b8be', lid: '#eec09c' });
     const t = this.torso, h = this.head;
     const gown = pattern('#ffd23f', '#ffffff', g => { for (const [x, y] of [[32, 32], [96, 96]]) { g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); } }, 5, 3);
     // Spitalhemd, hinten offen
@@ -147,11 +168,10 @@ export class Patient extends Human {
     const pants = pattern('#ffffff', '#ff5a4e', g => { heart(g, 34, 34, 17); heart(g, 98, 98, 17); }, 4, 2);
     ball(this.hips, 0.26, pants, 0, -0.03, 0.02, { s: [1.02, 0.78, 0.92] });
     for (const y of [0.2, 0.45]) box(t, 0.2, 0.035, 0.03, '#ffffff', 0, y, 0.24);
-    // Haare, Verband, Pflaster
+    // Haare, Verband
     for (const [x, y, z, r] of [[-0.22, 0.4, 0.1, 0.13], [0.22, 0.4, 0.1, 0.13], [0, 0.33, 0.24, 0.15], [-0.13, 0.3, 0.23, 0.12], [0.13, 0.3, 0.23, 0.12]]) ball(h, r, '#c9ccd1', x, y, z);
     for (let i = -1; i < 2; i++) cap(h, 0.025, 0.14, '#c9ccd1', i * 0.05, 0.6, 0, { r: [0.3, 0, -i * 0.5] });
     cyl(h, 0.312, 0.312, 0.09, '#ffffff', 0, 0.38, 0, { r: [0.08, 0, 0.12] });
-    box(h, 0.14, 0.05, 0.02, '#e79a70', 0.14, 0.12, -0.27, { r: [0, -0.4, 0.5] });
     // Infusionsständer, den er mitzieht
     const iv = this.stand = new THREE.Group(); iv.position.set(0.62, 0, 0.15); this.root.add(iv);
     cyl(iv, 0.02, 0.02, 1.75, '#aab7bd', 0, 0.95, 0);
@@ -171,7 +191,7 @@ export class Patient extends Human {
 
 export class Doctor extends Human {
   constructor() {
-    super({ skin: '#a96f4b', leg: '#33507a', shoe: '#22303a', sleeve: '#ffffff', fore: '#ffffff' });
+    super({ skin: '#a96f4b', leg: '#33507a', shoe: '#22303a', sleeve: '#ffffff', fore: '#ffffff', brow: '#2b1d16' });
     const t = this.torso, h = this.head;
     cyl(t, 0.25, 0.3, 0.6, '#ffffff', 0, 0.28, 0, { s: [1, 1, 0.8] });
     ball(t, 0.25, '#ffffff', 0, 0.55, 0, { s: [1.1, 0.5, 0.82] });
@@ -186,11 +206,39 @@ export class Doctor extends Human {
   }
 }
 
-export class Orderly extends Human {
+/** Hund mit Verband im Maul, läuft nach -Z. */
+export class Dog {
   constructor() {
-    super({ skin: '#e8b08a', leg: '#6b5bb0', shoe: '#ffffff', sleeve: '#7f6fce' });
-    cyl(this.torso, 0.25, 0.29, 0.62, '#7f6fce', 0, 0.27, 0, { s: [1, 1, 0.8] });
-    ball(this.torso, 0.25, '#7f6fce', 0, 0.55, 0, { s: [1.1, 0.5, 0.82] });
-    ball(this.head, 0.32, '#f0c04a', 0, 0.32, 0.05, { s: [1.02, 0.9, 0.95] });
+    const r = this.root = new THREE.Group(), b = this.body = new THREE.Group(), fur = '#c98645', dark = '#7c4a24'; r.add(b);
+    cap(b, 0.21, 0.52, fur, 0, 0.56, 0, { r: [Math.PI / 2, 0, 0] });
+    ball(b, 0.2, '#ffffff', 0, 0.5, -0.3, { s: [0.92, 1, 0.9] }); ball(b, 0.2, dark, 0, 0.66, 0.08, { s: [1, 0.72, 1.4] });
+    this.legs = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => {
+      const g = new THREE.Group(); g.position.set(x * 0.13, 0.48, z * 0.28); b.add(g);
+      cap(g, 0.062, 0.26, fur, 0, -0.18, 0); ball(g, 0.08, '#ffffff', 0, -0.4, -0.03, { s: [1, 0.7, 1.25] }); return g;
+    });
+    this.tail = new THREE.Group(); this.tail.position.set(0, 0.7, 0.44); b.add(this.tail);
+    cap(this.tail, 0.045, 0.3, fur, 0, 0.17, 0.06, { r: [0.35, 0, 0] }); ball(this.tail, 0.06, '#ffffff', 0, 0.35, 0.13);
+    const h = this.head = new THREE.Group(); h.position.set(0, 0.88, -0.48); b.add(h);
+    ball(h, 0.23, fur, 0, 0, 0); ball(h, 0.13, '#ffffff', 0, -0.06, -0.2, { s: [1, 0.8, 1.2] }); ball(h, 0.1, '#ffffff', 0, 0.1, -0.15, { s: [0.55, 1.4, 0.8] });
+    ball(h, 0.05, '#14100e', 0, -0.01, -0.35);
+    this.ears = [-1, 1].map(k => {
+      ball(h, 0.05, '#ffffff', k * 0.1, 0.06, -0.185, { s: [1, 1.1, 0.6] }); ball(h, 0.034, '#2a1c16', k * 0.1, 0.06, -0.21, { s: [1, 1.1, 0.6] }); ball(h, 0.01, glint, k * 0.1 + 0.01, 0.075, -0.232);
+      const e = new THREE.Group(); e.position.set(k * 0.18, 0.13, 0.02); h.add(e); ball(e, 0.12, dark, k * 0.05, -0.13, 0, { s: [0.45, 1.35, 0.9] }); return { e, k };
+    });
+    cyl(b, 0.19, 0.19, 0.05, '#ff6761', 0, 0.74, -0.4, { r: [0.9, 0, 0] });
+    cyl(h, 0.085, 0.085, 0.2, '#ffffff', 0, -0.15, -0.27, { r: [0, 0, Math.PI / 2] }); // Verbandrolle
+    // Verband, der hinter ihm herflattert
+    this.band = Array.from({ length: 22 }, () => { const m = box(r, 0.02, 0.15, 0.36, '#ffffff', 0, 0.4, 0, { round: 0.008 }); return m; });
+  }
+  run(dt) {
+    this.t = (this.t || 0) + dt * 13; const t = this.t, y = Math.max(0, Math.sin(t)) * 0.26;
+    this.body.position.y = y; this.body.rotation.x = Math.cos(t) * 0.13;
+    this.legs.forEach((l, i) => { l.rotation.x = Math.sin(t + (i < 2 ? 0 : 2.4)) * 0.95; });
+    this.tail.rotation.z = Math.sin(t * 1.7) * 0.5; this.ears.forEach(({ e, k }) => { e.rotation.z = k * (0.25 + y * 2.6); });
+    this.band.forEach((m, i) => {
+      const f = Math.min(1, i / 7), z = -0.6 + i * 0.33;
+      m.position.set(0.26 + Math.sin(t * 0.8 - i * 0.55) * 0.1 * f, 0.62 + y * (1 - f) - f * 0.34 + Math.sin(t - i * 0.7) * 0.09 * f, z);
+      m.rotation.x = Math.cos(t - i * 0.7) * 0.2 * f + (1 - f) * 0.14; m.rotation.y = Math.cos(t * 0.8 - i * 0.55) * 0.18;
+    });
   }
 }

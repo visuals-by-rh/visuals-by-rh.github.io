@@ -5,6 +5,8 @@ import { World } from './world.js';
 import { buildLevel, at, LANE, WIDTH, TURN_LEN } from './levels.js';
 
 const JUMP_T = 0.92, JUMP_H = 1.75, CLEAR = 0.72, MIN_GAP = 4.4, LOST_GAP = 42;
+const BOOST_T = 5, BOOST_V = 1.25, BOOST_GAIN = 0.9; // Blitz: Sekunden, Tempo, m/s Aufholen
+const POINTS = { heart: 100, clear: 50, caught: 500 };
 const near = (a, b, r) => Math.abs(a - b) < r;
 
 export class Run {
@@ -17,6 +19,7 @@ export class Run {
     this.s = 2; this.v = cfg.speed; this.lane = 0; this.lat = 0;
     this.jumpT = -1; this.duckHeld = false; this.duckT = 0; this.duck = 0; this.y = 0;
     this.gap = cfg.gap; this.stun = 0; this.mistakes = 0; this.cleared = 0; this.streak = 0; this.time = 0;
+    this.points = 0; this.hearts = 0; this.boost = 0; this.k = 0;
     this.pl = { lat: 0, lane: 0, jump: -1, duck: 0, y: 0, wander: 3 };
     this.i = 0; this.state = 'run'; this.shake = 0; this.cam = null;
     // Bei fehlerfreiem Lauf ist die Nurse nach ca. 80 % der Strecke ganz nah dran.
@@ -41,15 +44,19 @@ export class Run {
   /** Welche Bewegung rettet vor diesem Hindernis? */
   need(ev) {
     if (ev.type === 'turn') return ev.dir < 0 ? 'left' : 'right';
-    if (ev.type === 'iv') return 'duck';
+    if (ev.type === 'iv') return ev.lanes.length === 3 ? 'duck' : !ev.lanes.includes(this.lane) ? null : ev.lanes.includes(-1) ? 'duckright' : 'duckleft';
+    if (ev.type === 'talk') return !ev.lanes.includes(this.lane) ? null : ev.lanes.includes(-1) ? 'dodgeright' : 'dodgeleft';
     if (ev.type === 'doctor') return 'dodge';
+    if (ev.type === 'dog') return 'dog';
     if (ev.type === 'bed') return 'jump';
     return ev.lanes.length === 3 ? 'jump' : ev.lanes.includes(this.lane) ? 'jumpdodge' : null;
   }
   safe(ev) {
     switch (ev.type) {
       case 'turn': return ev.dir * this.lat > LANE * 0.5;
-      case 'iv': return this.duck > 0.45;
+      case 'iv': return this.duck > 0.45 || !ev.lanes.some(l => near(l * LANE, this.lat, 1.2));
+      case 'dog': return this.y > CLEAR;
+      case 'talk':
       case 'cart': return this.y > CLEAR || !ev.lanes.some(l => near(l * LANE, this.lat, 1.2));
       case 'bed': return this.y > CLEAR || this.lat * ev.dir < -1.25;
       case 'doctor': return !ev.lanes?.some(l => near(l * LANE, this.lat, 1.15));
@@ -61,7 +68,8 @@ export class Run {
     const { path, events } = this.level, w = this.world;
     // Tempo: nach einem Fehler kurz langsamer
     this.stun = Math.max(0, this.stun - dt);
-    const goal = this.state === 'run' ? this.cfg.speed * (this.stun > 0.7 ? 0.4 : 1) : 0;
+    const goal = this.state === 'run' ? this.cfg.speed * (this.stun > 0.7 ? 0.4 : this.boost > 0 ? BOOST_V : 1) : 0;
+    this.boost = Math.max(0, this.boost - dt);
     this.v += (goal - this.v) * (1 - Math.exp(-dt * (this.state === 'run' ? 5 : 3.4)));
     this.s += this.v * dt;
     this.lat += (this.lane * LANE - this.lat) * (1 - Math.exp(-dt * 9));
@@ -85,8 +93,19 @@ export class Run {
       if (d < -0.35) { ev.ok ? this.pass(ev) : this.hit(ev); this.i++; }
     }
 
+    // Herzen und Blitze
+    const items = this.level.items;
+    while (this.k < items.length && items[this.k].s < this.s - 0.8) this.k++;
+    for (let k = this.k; this.state === 'run' && k < items.length && items[k].s < this.s + 0.6; k++) {
+      const it = items[k]; if (it.taken || !near(it.lane * LANE, this.lat, 1.1)) continue;
+      w.take(it); w.burst(it.g.position, 7, 3);
+      if (it.type === 'bolt') this.boost = BOOST_T; else { this.hearts++; this.points += POINTS.heart; }
+      this.on.item?.(it);
+    }
+
     // Abstand zum Patienten
     if (this.state === 'run') {
+      if (this.boost > 0 && this.gap > MIN_GAP) this.gap = Math.max(MIN_GAP, this.gap - BOOST_GAIN * dt);
       if (this.stun <= 0 && this.gap > MIN_GAP) this.gap = Math.max(MIN_GAP, this.gap - this.rate * dt);
       if (this.owed > 0) { const g = Math.min(this.owed, dt * 4); this.gap += g; this.owed -= g; }
       const left = this.level.length - this.s;
@@ -103,12 +122,12 @@ export class Run {
 
   end(state) {
     this.state = state; this.endT = 0; this.setDuck(false);
-    if (state === 'caught') { this.pl.stop = true; const p = at(this.level.path, this.s + 0.6, this.lat); this.world.burst(new THREE.Vector3(p.x, 2.2, p.z), 70, 6); }
+    if (state === 'caught') { this.points += POINTS.caught; this.pl.stop = true; const p = at(this.level.path, this.s + 0.6, this.lat); this.world.burst(new THREE.Vector3(p.x, 2.2, p.z), 70, 6); }
     this.on.end?.(state);
   }
-  pass(ev) { this.cleared++; this.streak++; this.on.pass?.(ev); }
+  pass(ev) { this.cleared++; this.points += POINTS.clear; this.streak++; this.on.pass?.(ev); }
   hit(ev) {
-    ev.hit = true; this.mistakes++; this.streak = 0; this.stun = 1.3; this.shake = 1;
+    ev.hit = true; this.mistakes++; this.streak = 0; this.boost = 0; this.stun = 1.3; this.shake = 1;
     this.owed = (this.owed || 0) + this.cfg.penalty;
     if (ev.type === 'iv') ev.swing = 0.7;
     if (ev.type === 'cart') ev.hitIndex = ev.lanes.reduce((b, l, i) => Math.abs(l * LANE - this.lat) < Math.abs(ev.lanes[b] * LANE - this.lat) ? i : b, 0);
@@ -124,10 +143,11 @@ export class Run {
       const d = ev.s - ps;
       if (ev.type === 'turn') p.lane = ev.dir;
       else if (ev.type === 'bed') p.lane = ev.dir;
-      else if (ev.type === 'cart') {
+      else if (ev.type === 'dog') { p.lane = -1; if (d < 3 && p.jump < 0) p.jump = 0; }
+      else if (ev.type === 'cart' || ev.type === 'talk') {
         if (ev.lanes.length < 3) { if (ev.lanes.includes(p.lane)) p.lane = [0, -1, 1].find(l => !ev.lanes.includes(l)); }
         else if (d < 3.4 && p.jump < 0) p.jump = 0;
-      } else if (ev.type === 'iv' && d < 3) p.duck = 0.6;
+      } else if (ev.type === 'iv' && d < 3 && ev.lanes.includes(p.lane)) p.duck = 0.6;
     } else if (p.wander < 0) { p.lane = [-1, 0, 1][Math.random() * 3 | 0]; p.wander = 2 + Math.random() * 3; }
     if (this.state === 'caught' || (this.state === 'run' && this.gap < 3)) p.lane = this.lat / LANE + (this.state === 'caught' ? (this.lat > 1 ? -0.5 : 0.5) : 0);
     if (this.state === 'escaped') p.lane = 0;
@@ -182,14 +202,17 @@ export class Run {
 
   /** Spielt selbst (Startbildschirm und Tests). skill 0..1 = Anteil sauberer Reaktionen. */
   autopilot(skill = 1) {
-    const ev = this.next; this.setDuck(false); if (!ev) return;
+    const ev = this.next; this.setDuck(false);
+    const it = this.level.items.find(i => !i.taken && i.s > this.s);
+    if (it && it.s - this.s < 9 && (!ev || ev.s > it.s)) this.setLane(it.lane);
+    if (!ev) return;
     if (ev.miss === undefined) ev.miss = Math.random() > skill;
     const d = (ev.s - this.s) / this.cfg.speed;
-    if (ev.miss || d > 1.6) return;
+    if (ev.miss || d > 1.6 || (it && it.s < ev.s && it.s - this.s < 5 && d > 0.9)) return;
     if (ev.type === 'turn') this.setLane(ev.dir);
-    else if (ev.type === 'iv') this.setDuck(d < 0.3);
+    else if (ev.type === 'iv') this.setDuck(d < 0.3 && ev.lanes.includes(this.lane));
     else if (ev.type === 'doctor') { if (ev.lanes?.includes(this.lane)) this.setLane([0, -1, 1].find(l => !ev.lanes.includes(l))); }
-    else if (ev.type === 'cart' && ev.lanes.length < 3) this.setLane(ev.lanes.includes(this.lane) ? [0, -1, 1].find(l => !ev.lanes.includes(l)) : this.lane);
+    else if (ev.type === 'talk' || (ev.type === 'cart' && ev.lanes.length < 3)) this.setLane(ev.lanes.includes(this.lane) ? [0, -1, 1].find(l => !ev.lanes.includes(l)) : this.lane);
     else if (d < 0.45) this.jump();
   }
 }

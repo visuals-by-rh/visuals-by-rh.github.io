@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body data-screen="menu">
@@ -19,6 +19,7 @@
     <h1>WeNurse</h1>
     <p class="lead">Ein Patient haut ab. Renn ihm nach und steuere dabei mit deinem ganzen Körper.</p>
     <div class="levels" id="levels" role="group" aria-label="Level wählen"></div>
+    <div class="times"><span id="times-label">Verfolgungsjagd</span><div class="levels" id="times" role="group" aria-labelledby="times-label"></div></div>
     <div class="actions">
       <button class="big" id="play-cam">Mit Kamera spielen</button>
       <button class="ghost" id="play-keys">Mit Tastatur spielen</button>
@@ -31,7 +32,13 @@
     <div class="card">
       <h2 id="setup-title">Stell dich in die Mitte</h2>
       <p id="setup-text" role="status"></p>
-      <div class="stage"><canvas id="cam-big" width="800" height="600"></canvas><div class="ring" id="ring"></div></div>
+      <div class="loader" id="loader" hidden>
+        <div class="crew" id="crew" aria-hidden="true"></div>
+        <div class="load" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100" id="load"><i id="load-fill"></i></div>
+        <div class="barlabel"><span id="load-text"></span><span id="load-time"></span></div>
+        <p class="fact"><b>Gewusst?</b> <span id="fact"></span></p>
+      </div>
+      <div class="stage" id="stage"><canvas id="cam-big" width="800" height="600"></canvas><div class="ring" id="ring"></div></div>
       <ul class="checks" id="checks"></ul>
       <div class="actions">
         <button class="big" id="setup-go" hidden>Los geht’s</button>
@@ -54,6 +61,7 @@
         <button id="pause" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
       </div>
     </div>
+    <div class="bonus"><div class="pill" id="points"></div><div class="pill boost" id="boost" hidden></div></div>
     <div class="cue" id="cue" aria-live="polite"></div>
     <div class="flash" id="flash"></div>
     <canvas id="cam-small" width="320" height="240"></canvas>
@@ -78,6 +86,7 @@
       <h2 id="res-title"></h2>
       <div class="stars" id="stars" role="img"></div>
       <p id="res-text"></p>
+      <p class="score" id="res-score"></p>
       <div class="actions">
         <button class="big" id="res-next"></button>
         <button class="ghost" id="res-again">Level wiederholen</button>
@@ -89,6 +98,6 @@
 
   <video id="video" playsinline muted></video>
   <noscript>WeNurse braucht JavaScript.</noscript>
-  <script type="module" src="js/main.js?v=1"></script>
+  <script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>
