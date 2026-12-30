@@ -19,6 +19,7 @@ Design proposal: https://claude.ai/artifact/Hv2pcb1JzeR6Cdmju54PZf
   - Photo filters: `portraits branding events wedding sport fashion`
   - Video filters: `portraits branding events wedding sport`
 - `<category>/<project>/index.html` – one page per project (e.g. `photo/beauty-meets-nature/`). Same header and footer copy; paths start with `../../`.
+- `digital/wenurse/` – the game WeNurse (standalone, German; own `style.css` and `js/`). Three.js and MediaPipe Pose are copied into `vendor/`; the camera image never leaves the browser. Levels and difficulty: `js/levels.js`, body-tracking thresholds: `js/motion.js`.
 - `assets/` – images, one folder per category and one subfolder per project:
   - `assets/photography/<project_name>/` – photos, e.g. `assets/photography/liquids_atelier/photography_branding_liquids_atelier_01.jpg`
   - `assets/graphic/`, `assets/digital/`, `assets/video/` – same pattern, files named `<category>_<tag>_<project_name>_NN.jpg` (video: cover images only, videos stay on Vimeo). Each has a README with its tags.
