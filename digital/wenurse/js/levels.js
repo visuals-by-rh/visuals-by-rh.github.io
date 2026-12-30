@@ -5,10 +5,11 @@ export const CHUNK = 8, WIDTH = 7.6, TURN_R = WIDTH / 2, TURN_LEN = Math.PI / 2 
 export const DURATIONS = [60, 90, 120]; // wählbare Länge in Sekunden
 const RUNOUT = 6;             // freie Stücke vor dem Ausgang
 
+// Pastellfarben für den Raum; Hindernisse sind bewusst dunkler (siehe world.js)
 const THEMES = [
-  { wall: '#fff3dc', band: '#8fd6c4', rail: '#2b7f86', floor: ['#c3d8dd', '#b3ccd3'], door: '#f2a65a', trim: '#ffffff', fog: '#dff0ee', sky: 1.0 },
-  { wall: '#fde4e1', band: '#f7a8a0', rail: '#b8485a', floor: ['#dccdbd', '#d0bfae'], door: '#4a9fb5', trim: '#ffffff', fog: '#fbe9e4', sky: 1.0 },
-  { wall: '#5a76a8', band: '#2e4a80', rail: '#ffd23f', floor: ['#4c659a', '#43598c'], door: '#8a6fc0', trim: '#c4d2f0', fog: '#22335f', sky: 0.72 },
+  { wall: '#f9dfe6', band: '#c6e2f2', rail: '#b3a3df', floor: ['#ece3f3', '#ddd1ea'], doors: ['#c5b5ea', '#f8c9a8', '#a9d9c6'], trim: '#ffffff', fog: '#f6ebf5', light: 1 },
+  { wall: '#dcf0e2', band: '#fbd3bf', rail: '#8cc9b4', floor: ['#f7eedd', '#ecdfca'], doors: ['#f5b6b9', '#a8cfec', '#f4d58f'], trim: '#ffffff', fog: '#f1f6ea', light: 1 },
+  { wall: '#c3bdec', band: '#a3a5de', rail: '#f3c6dc', floor: ['#b3b2e2', '#a4a4d8'], doors: ['#e2b4d6', '#9fc4e6', '#cdb7f2'], trim: '#e9e4ff', fog: '#bdb8e6', light: 0.88, night: true },
 ];
 
 /*
@@ -47,6 +48,8 @@ function obstacle(kind, level) {
     case 'iv': return { type: 'iv', lanes: [-1, 0, 1] };
     case 'iv2': return { type: 'iv', lanes: pick([[-1, 0], [-1, 0], [0, 1]]) }; // eine Seite bleibt frei
     case 'talk': return { type: 'talk', lanes: pick([[-1, 0], [0, 1]]) };
+    case 'peek': return { type: 'peek', lanes: [side()] };        // Patientin schaut aus dem Zimmer
+    case 'peek2': return { type: 'peek', lanes: [-1, 1] };
     case 'dog': return { type: 'dog' };
     case 'bed': return { type: 'bed', dir: level === 1 ? 1 : side() };
     case 'doctor': return { type: 'doctor', side: side(), count: 1 };
@@ -54,11 +57,11 @@ function obstacle(kind, level) {
   }
 }
 
-const INTRO = ['cart', 'carts', 'doctor', 'iv', 'bed', 'talk']; // Level 1 zeigt alles einmal
+const INTRO = ['cart', 'carts', 'doctor', 'iv', 'bed', 'talk', 'peek']; // Level 1 zeigt alles einmal
 const BAG = {
-  1: ['cart', 'carts', 'iv', 'iv2', 'doctor', 'bed', 'talk'],
-  2: ['cart2', 'carts', 'iv', 'iv2', 'iv2', 'doctor', 'doctor', 'bed', 'bed', 'talk'],
-  3: ['cart2', 'carts', 'carts', 'iv', 'iv2', 'doctors', 'doctor', 'bed', 'bed', 'talk'],
+  1: ['cart', 'carts', 'iv', 'iv2', 'doctor', 'bed', 'talk', 'peek'],
+  2: ['cart2', 'carts', 'iv', 'iv2', 'iv2', 'doctor', 'doctor', 'bed', 'bed', 'talk', 'peek', 'peek2'],
+  3: ['cart2', 'carts', 'carts', 'iv', 'iv2', 'doctors', 'doctor', 'bed', 'bed', 'talk', 'peek2'],
 };
 
 /** Liefert { chunks, turns, events, length }. */
@@ -116,11 +119,13 @@ export function buildLevel(cfg) {
 /** Herzen (Bonuspunkte) und Blitze (5 s Turbo) auf freien Stücken. */
 function placeItems(chunks, length) {
   const items = [], free = chunks.filter((c, i) => i > 2 && !c.ev && !c.turn && !c.arrow && !c.exit && c.s < length - RUNOUT * CHUNK);
-  const bolts = [0.3, 0.68].map(p => free.reduce((a, b) => Math.abs(b.s - p * length) < Math.abs(a.s - p * length) ? b : a));
+  // Blitze nie kurz nach oder vor einer Kurve, dort erwischt man sie kaum
+  const calm = free.filter(c => { const i = chunks.indexOf(c); return !chunks.slice(Math.max(0, i - 3), i + 3).some(o => o.turn); });
+  const bolts = [0.3, 0.68].map(p => (calm.length ? calm : free).reduce((a, b) => Math.abs(b.s - p * length) < Math.abs(a.s - p * length) ? b : a));
   for (const c of free) {
     const lane = pick([-1, 0, 1]);
     if (bolts.includes(c)) items.push({ type: 'bolt', lane, s: c.s + CHUNK / 2 });
-    else if (Math.random() < 0.17) for (let i = 0; i < 3; i++) items.push({ type: 'heart', lane, s: c.s + 2.2 + i * 1.8 });
+    else if (!chunks[chunks.indexOf(c) - 1].turn && Math.random() < 0.17) for (let i = 0; i < 3; i++) items.push({ type: 'heart', lane, s: c.s + 2.2 + i * 1.8 });
   }
   return items;
 }

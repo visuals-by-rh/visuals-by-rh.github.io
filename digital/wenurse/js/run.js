@@ -45,6 +45,7 @@ export class Run {
   need(ev) {
     if (ev.type === 'turn') return ev.dir < 0 ? 'left' : 'right';
     if (ev.type === 'iv') return ev.lanes.length === 3 ? 'duck' : !ev.lanes.includes(this.lane) ? null : ev.lanes.includes(-1) ? 'duckright' : 'duckleft';
+    if (ev.type === 'peek') return !ev.lanes.includes(this.lane) ? null : this.lane < 0 ? 'dodgeright' : 'dodgeleft';
     if (ev.type === 'talk') return !ev.lanes.includes(this.lane) ? null : ev.lanes.includes(-1) ? 'dodgeright' : 'dodgeleft';
     if (ev.type === 'doctor') return 'dodge';
     if (ev.type === 'dog') return 'dog';
@@ -56,6 +57,7 @@ export class Run {
       case 'turn': return ev.dir * this.lat > LANE * 0.5;
       case 'iv': return this.duck > 0.45 || !ev.lanes.some(l => near(l * LANE, this.lat, 1.2));
       case 'dog': return this.y > CLEAR;
+      case 'peek':
       case 'talk':
       case 'cart': return this.y > CLEAR || !ev.lanes.some(l => near(l * LANE, this.lat, 1.2));
       case 'bed': return this.y > CLEAR || this.lat * ev.dir < -1.25;
@@ -144,7 +146,7 @@ export class Run {
       if (ev.type === 'turn') p.lane = ev.dir;
       else if (ev.type === 'bed') p.lane = ev.dir;
       else if (ev.type === 'dog') { p.lane = -1; if (d < 3 && p.jump < 0) p.jump = 0; }
-      else if (ev.type === 'cart' || ev.type === 'talk') {
+      else if (ev.type === 'cart' || ev.type === 'talk' || ev.type === 'peek') {
         if (ev.lanes.length < 3) { if (ev.lanes.includes(p.lane)) p.lane = [0, -1, 1].find(l => !ev.lanes.includes(l)); }
         else if (d < 3.4 && p.jump < 0) p.jump = 0;
       } else if (ev.type === 'iv' && d < 3 && ev.lanes.includes(p.lane)) p.duck = 0.6;
@@ -212,7 +214,7 @@ export class Run {
     if (ev.type === 'turn') this.setLane(ev.dir);
     else if (ev.type === 'iv') this.setDuck(d < 0.3 && ev.lanes.includes(this.lane));
     else if (ev.type === 'doctor') { if (ev.lanes?.includes(this.lane)) this.setLane([0, -1, 1].find(l => !ev.lanes.includes(l))); }
-    else if (ev.type === 'talk' || (ev.type === 'cart' && ev.lanes.length < 3)) this.setLane(ev.lanes.includes(this.lane) ? [0, -1, 1].find(l => !ev.lanes.includes(l)) : this.lane);
+    else if (ev.type === 'talk' || ev.type === 'peek' || (ev.type === 'cart' && ev.lanes.length < 3)) this.setLane(ev.lanes.includes(this.lane) ? [0, -1, 1].find(l => !ev.lanes.includes(l)) : this.lane);
     else if (d < 0.45) this.jump();
   }
 }

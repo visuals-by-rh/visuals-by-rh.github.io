@@ -22,7 +22,7 @@ const CUES = {
 };
 const TAUNTS = ['Ich will heim!', 'Nie wieder Hafersuppe!', 'Mir geht’s super!', 'Fang mich doch!', 'Keine Spritzen mehr!', 'Ich bin geheilt!', 'Wo geht’s hier raus?', 'Tschüss zäme!'];
 const HAHA = ['Haha!', 'Zu langsam!', 'Upsi!', 'Vorsicht, frisch gewischt!'];
-const OUCH = { cart: 'Autsch!', bed: 'Hoppla!', doctor: 'Exgüsi!', talk: 'Exgüsi!', dog: 'Wuff!', iv: 'Platsch!', turn: 'Kurve verpasst!' };
+const OUCH = { cart: 'Autsch!', bed: 'Hoppla!', doctor: 'Exgüsi!', talk: 'Exgüsi!', peek: 'Uuups!', dog: 'Wuff!', iv: 'Platsch!', turn: 'Kurve verpasst!' };
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C3 14.500 1.500 10 3 6.500 5 2.500 10 3 12 7c2-4 7-4.500 9-.5 1.500 3.500 0 8-9 14.500z"/></svg>';
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1L4 14h7l-2 9 11-14h-7z"/></svg>';
@@ -47,7 +47,7 @@ $('crew').innerHTML = [['#f3bf9b', '#7a3420', 'bun'], ['#8d5a3c', '#2b1d16', 'sh
 const renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: true });
 renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 120);
-const hemi = new THREE.HemisphereLight('#ffffff', '#dfe9e6', 2.9), sun = new THREE.DirectionalLight('#fff4e0', 1.7);
+const hemi = new THREE.HemisphereLight('#ffffff', '#ffffff', 2.6), sun = new THREE.DirectionalLight('#fff4e6', 1.2);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 26, bottom: -12, near: 1, far: 50 });
 scene.add(hemi, sun, sun.target);
@@ -71,7 +71,7 @@ function show(name) { screen = name; document.body.dataset.screen = name; resize
 function newRun(cfg, hooks) {
   run?.dispose(); run = new Run(scene, cfg, hooks);
   const t = cfg.theme; scene.background = new THREE.Color(t.fog); scene.fog = new THREE.Fog(t.fog, 30, 76);
-  hemi.intensity = 2.9 * t.sky; sun.intensity = 1.7 * t.sky;
+  hemi.intensity = 2.6 * t.light; sun.intensity = 1.2 * t.light;
   cueKey = ''; $('cue').className = 'cue'; $('flash').className = 'flash'; $('bubble').style.display = 'none';
 }
 
