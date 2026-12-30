@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WeNurse</title>
+  <meta name="description" content="WeNurse: das Spital-Laufspiel, das du mit deinem ganzen Körper steuerst. Spring, duck dich und fang den Patienten.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body data-screen="menu">
+  <canvas id="game" aria-label="Spielfeld"></canvas>
+  <div id="bubble" aria-hidden="true"></div>
+
+  <section class="screen menu" data-for="menu">
+    <h1>WeNurse</h1>
+    <p class="lead">Ein Patient haut ab. Renn ihm nach und steuere dabei mit deinem ganzen Körper.</p>
+    <div class="levels" id="levels" role="group" aria-label="Level wählen"></div>
+    <div class="actions">
+      <button class="big" id="play-cam">Mit Kamera spielen</button>
+      <button class="ghost" id="play-keys">Mit Tastatur spielen</button>
+    </div>
+    <ul class="moves" id="moves"></ul>
+    <p class="small">Das Kamerabild bleibt auf deinem Computer. Es wird nichts gespeichert oder verschickt.</p>
+  </section>
+
+  <section class="screen setup" data-for="setup">
+    <div class="card">
+      <h2 id="setup-title">Stell dich in die Mitte</h2>
+      <p id="setup-text" role="status"></p>
+      <div class="stage"><canvas id="cam-big" width="800" height="600"></canvas><div class="ring" id="ring"></div></div>
+      <ul class="checks" id="checks"></ul>
+      <div class="actions">
+        <button class="big" id="setup-go" hidden>Los geht’s</button>
+        <button class="ghost" id="setup-keys">Lieber mit Tastatur</button>
+        <button class="ghost" id="setup-back">Zurück</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" data-for="play">
+    <div class="top">
+      <div class="pill" id="level-name"></div>
+      <div class="chase">
+        <div class="bar"><div class="zone" id="zone"></div><div class="fill" id="fill"></div>
+          <span class="who nurse" aria-hidden="true"></span><span class="who patient" id="who-patient" aria-hidden="true"></span></div>
+        <div class="barlabel"><span id="gap-text"></span><span id="time-text"></span></div>
+      </div>
+      <div class="btns">
+        <button id="mute" class="icon" aria-label="Ton ein oder aus"></button>
+        <button id="pause" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      </div>
+    </div>
+    <div class="cue" id="cue" aria-live="polite"></div>
+    <div class="flash" id="flash"></div>
+    <canvas id="cam-small" width="320" height="240"></canvas>
+  </div>
+
+  <div class="count" id="count" aria-live="assertive"></div>
+
+  <section class="screen pause" data-for="pause">
+    <div class="card slim">
+      <h2 id="pause-title">Pause</h2>
+      <p id="pause-text"></p>
+      <div class="actions">
+        <button class="big" id="resume">Weiter</button>
+        <button class="ghost" id="recal">Neu einmessen</button>
+        <button class="ghost" id="quit">Zum Start</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen result" data-for="result">
+    <div class="card slim">
+      <h2 id="res-title"></h2>
+      <div class="stars" id="stars" role="img"></div>
+      <p id="res-text"></p>
+      <div class="actions">
+        <button class="big" id="res-next"></button>
+        <button class="ghost" id="res-again">Level wiederholen</button>
+        <button class="ghost" id="res-menu">Zum Start</button>
+      </div>
+      <p class="small" id="res-hands"></p>
+    </div>
+  </section>
+
+  <video id="video" playsinline muted></video>
+  <noscript>WeNurse braucht JavaScript.</noscript>
+  <script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

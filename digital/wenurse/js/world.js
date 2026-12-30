@@ -1,0 +1,278 @@
+// Spitalgang, Kurven und Hindernisse.
+import * as THREE from 'three';
+import { mat, box, ball, cyl, add, canvasTexture, heart, Doctor, Orderly } from './characters.js';
+import { CHUNK, WIDTH, LANE, at } from './levels.js';
+
+const H = 4.3, W = WIDTH, unit = new THREE.BoxGeometry(1, 1, 1), plane = new THREE.PlaneGeometry(1, 1);
+const FONT = '"Fredoka", "Arial Rounded MT Bold", sans-serif';
+
+function slab(p, w, h, d, m, x, y, z, shadow = false) {
+  return add(p, unit, m, x, y, z, { s: [w, h, d], shadow });
+}
+function pic(p, w, h, m, x, y, z, ry = 0, rx = 0) {
+  const q = new THREE.Mesh(plane, m); q.position.set(x, y, z); q.rotation.set(rx, ry, 0, 'YXZ'); q.scale.set(w, h, 1); p.add(q); return q;
+}
+const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, transparent: true, ...o });
+
+const signs = new Map();
+function sign(text, bg = '#2b7f86', fg = '#ffffff') {
+  const k = text + bg;
+  if (!signs.has(k)) signs.set(k, flat(canvasTexture(512, 128, (g, w, h) => {
+    g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill();
+    g.fillStyle = fg; g.font = `600 62px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4, w - 50);
+  })));
+  return signs.get(k);
+}
+function arrowPath(g, w, h) { // zeigt nach rechts
+  g.beginPath();
+  for (const [x, y] of [[0.1, 0.36], [0.52, 0.36], [0.52, 0.12], [0.92, 0.5], [0.52, 0.88], [0.52, 0.64], [0.1, 0.64]]) g.lineTo(x * w, y * h);
+  g.closePath();
+}
+let shared;
+function common() {
+  if (shared) return shared;
+  const arrow = canvasTexture(256, 256, (g, w, h) => { g.fillStyle = '#ffd23f'; g.strokeStyle = '#16323a'; g.lineWidth = 12; g.lineJoin = 'round'; arrowPath(g, w, h); g.fill(); g.stroke(); });
+  const board = dir => canvasTexture(1024, 384, (g, w, h) => {
+    g.fillStyle = '#16323a'; g.beginPath(); g.roundRect(0, 0, w, h, 50); g.fill();
+    g.fillStyle = '#ffd23f'; g.save(); if (dir < 0) { g.translate(w, 0); g.scale(-1, 1); }
+    for (let i = 0; i < 3; i++) { g.save(); g.translate(40 + i * 315, 34); arrowPath(g, 316, 316); g.fill(); g.restore(); }
+    g.restore();
+  });
+  const posters = [['#ff5a4e', 'Hände\nwaschen!'], ['#12a5a8', 'Bitte nicht\nrennen'], ['#6b5bb0', 'Pssst!\nRuhezone'], ['#f2a65a', 'Heute:\nHafersuppe']].map(([c, t]) => flat(canvasTexture(256, 340, (g, w, h) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(12, 12, w - 24, h - 24);
+    g.fillStyle = '#fff'; heart(g, w / 2, 105, 48); g.font = `600 42px ${FONT}`; g.textAlign = 'center';
+    t.split('\n').forEach((l, i) => g.fillText(l, w / 2, 225 + i * 50));
+  })));
+  return shared = { arrow: flat(arrow), board: { '-1': flat(board(-1)), 1: flat(board(1)) }, posters };
+}
+
+export class World {
+  constructor(level, cfg) {
+    this.level = level; this.cfg = cfg; this.path = level.path;
+    this.root = new THREE.Group(); this.items = []; this.time = 0;
+    const t = this.t = cfg.theme; common();
+    const fl = canvasTexture(256, 256, (g, w) => {
+      g.fillStyle = t.floor[0]; g.fillRect(0, 0, w, w); g.fillStyle = t.floor[1]; g.fillRect(0, 0, w / 2, w / 2); g.fillRect(w / 2, w / 2, w / 2, w / 2);
+    });
+    fl.wrapS = fl.wrapT = THREE.RepeatWrapping; fl.repeat.set(3, 3);
+    this.floorMat = new THREE.MeshLambertMaterial({ map: fl });
+    this.own = [fl, this.floorMat];
+    this.lamp = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    this.line = mat(t.rail, { transparent: true, opacity: 0.28 });
+    this.ceil = mat(t.trim);
+    level.chunks.forEach((c, i) => {
+      const g = new THREE.Group(), p = at(this.path, c.s + 1e-4);
+      g.position.set(p.x, 0, p.z); g.rotation.y = -p.h;
+      c.turn ? this.corner(g, c.turn) : this.chunk(g, c, i);
+      this.put(g, c.s, c.s + CHUNK);
+    });
+    for (const ev of level.events) if (ev.type !== 'turn') this.obstacle(ev);
+    this.particles();
+  }
+  put(g, a, b) { this.root.add(g); g.visible = false; this.items.push({ g, a, b }); }
+
+  floor(g, w, d, x, z) {
+    const m = add(g, plane, this.floorMat, x, 0, z, { r: [-Math.PI / 2, 0, 0], s: [w, d, 1], shadow: false }); return m;
+  }
+  /** Wandstück entlang Z auf Höhe x; k = Seite. */
+  wall(g, k, z0, z1, x = k * W / 2) {
+    const d = z0 - z1, z = (z0 + z1) / 2, t = this.t;
+    slab(g, 0.2, H - 1.25, d, mat(t.wall), x + k * 0.1, 1.25 + (H - 1.25) / 2, z);
+    slab(g, 0.2, 1.25, d, mat(t.band), x + k * 0.1, 0.625, z);
+    slab(g, 0.09, 0.13, d, mat(t.rail), x - k * 0.07, 1.12, z);
+    slab(g, 0.05, 0.2, d, mat(t.trim), x - k * 0.02, 0.1, z);
+  }
+  /** Querwand mit Blick nach +Z. */
+  endWall(g, w, x, z) {
+    const t = this.t;
+    slab(g, w, H - 1.25, 0.2, mat(t.wall), x, 1.25 + (H - 1.25) / 2, z - 0.1);
+    slab(g, w, 1.25, 0.2, mat(t.band), x, 0.625, z - 0.1);
+    slab(g, w, 0.13, 0.09, mat(t.rail), x, 1.12, z + 0.05);
+  }
+  roof(g, w, d, x, z) {
+    slab(g, w, 0.1, d, this.ceil, x, H + 0.05, z);
+    slab(g, Math.min(w, d) * 0.32, 0.06, 1.7, this.lamp, x, H - 0.02, z);
+  }
+  door(g, k, z, open) {
+    const x = k * (W / 2 - 0.03), t = this.t, num = 100 + (Math.random() * 60 | 0);
+    slab(g, 0.12, 2.75, 1.75, mat(t.trim), x, 1.37, z);
+    slab(g, 0.16, 2.6, 1.5, mat(open ? '#16323a' : t.door), x, 1.3, z);
+    if (open) { const d = slab(g, 1.35, 2.55, 0.09, mat(t.door), x - k * 0.72, 1.28, z - 0.8); d.castShadow = true; }
+    else {
+      slab(g, 0.2, 0.75, 0.5, mat('#bfe6f2'), x, 1.85, z + 0.25);
+      ball(g, 0.06, '#ffffff', x - k * 0.13, 1.15, z - 0.5);
+    }
+    pic(g, 0.75, 0.19, sign('Zimmer ' + num, '#ffffff', '#16323a'), k * (W / 2 - 0.12), 2.95, z, -k * Math.PI / 2);
+  }
+  decorate(g, k) {
+    const r = Math.random(), x = k * (W / 2);
+    if (r < 0.42) this.door(g, k, -4);
+    else if (r < 0.62) { // Fenster
+      slab(g, 0.1, 1.7, 3, mat(this.t.trim), x - k * 0.02, 2.5, -4);
+      slab(g, 0.12, 1.45, 2.75, new THREE.MeshBasicMaterial({ color: this.cfg.theme.sky < 1 ? '#0f1b40' : '#a8e1ff' }), x - k * 0.03, 2.5, -4);
+      slab(g, 0.14, 1.45, 0.08, mat(this.t.trim), x - k * 0.03, 2.5, -4);
+    } else if (r < 0.8) { // Wartebank
+      for (let i = 0; i < 3; i++) { box(g, 0.5, 0.09, 0.6, '#ff8a5c', x - k * 0.34, 0.5, -3.3 - i * 0.68); box(g, 0.08, 0.55, 0.6, '#ff8a5c', x - k * 0.13, 0.85, -3.3 - i * 0.68); }
+      slab(g, 0.08, 0.5, 2, mat('#7d8d94'), x - k * 0.34, 0.25, -4);
+      pic(g, 1, 1.33, common().posters[Math.random() * 4 | 0], x - k * 0.02, 2.35, -4, -k * Math.PI / 2);
+    } else { // Pflanze + Plakat
+      cyl(g, 0.26, 0.2, 0.45, '#ffffff', x - k * 0.4, 0.23, -5.5);
+      for (let i = 0; i < 6; i++) ball(g, 0.2, i % 2 ? '#3fa66b' : '#2e8b57', x - k * 0.4 + Math.cos(i) * 0.15, 0.7 + i * 0.13, -5.5 + Math.sin(i * 2) * 0.15, { s: [1, 1.3, 1] });
+      pic(g, 1, 1.33, common().posters[Math.random() * 4 | 0], x - k * 0.02, 2.35, -3.2, -k * Math.PI / 2);
+    }
+  }
+  lanes(g) { for (const k of [-1, 1]) for (let i = 0; i < 2; i++) slab(g, 0.07, 0.012, 1.9, this.line, k * LANE / 2, 0.006, -2 - i * 4); }
+
+  chunk(g, c, i) {
+    const M = -CHUNK / 2, ev = c.ev;
+    this.floor(g, W, CHUNK, 0, M); this.roof(g, W, CHUNK, 0, M); this.lanes(g);
+    for (const k of [-1, 1]) {
+      if (ev?.type === 'bed') { // Weggabelung
+        this.wall(g, k, 0, -1.9); this.wall(g, k, -6.1, -CHUNK);
+        slab(g, 0.2, H - 3.2, 4.2, mat(this.t.wall), k * (W / 2 + 0.1), 3.2 + (H - 3.2) / 2, M);
+        const x = k * (W / 2 + 5);
+        this.floor(g, 10, 4.2, x, M); slab(g, 10, 0.1, 4.2, this.ceil, x, 3.25, M);
+        for (const z of [-1.8, -6.2]) { slab(g, 10, 3.2, 0.2, mat(this.t.wall), x, 1.6, z); slab(g, 10, 1.25, 0.24, mat(this.t.band), x, 0.62, z); }
+        slab(g, 0.2, 3.2, 4.2, mat(this.t.band), k * (W / 2 + 10), 1.6, M);
+      } else {
+        this.wall(g, k, 0, -CHUNK);
+        if (ev?.type === 'doctor' && ev.side === k) this.door(g, k, M, true);
+        else if (!c.exit) this.decorate(g, k);
+      }
+    }
+    if (c.arrow) for (let j = 0; j < 2; j++) pic(g, 1.7, 1.7, common().arrow, c.arrow * LANE, 0.03, -2 - j * 4, c.arrow > 0 ? 0 : Math.PI, -Math.PI / 2);
+    if (i % 7 === 3 && !ev) {
+      const names = ['Radiologie', 'Notaufnahme', 'Station B', 'Cafeteria', 'Labor', 'Geburtshilfe'];
+      box(g, 3, 0.75, 0.12, this.t.rail, 0, 3.65, -1); pic(g, 2.9, 0.72, sign(names[(i / 7 | 0) % 6], this.t.rail, this.cfg.n % 3 ? '#fff' : '#16323a'), 0, 3.65, -0.93);
+      for (const k of [-1, 1]) cyl(g, 0.02, 0.02, 0.35, '#7d8d94', k * 1.2, 4.15, -1);
+    }
+    if (c.exit) this.exit(g);
+  }
+  corner(g, dir) {
+    const m = -W / 2;
+    this.floor(g, W, W, 0, m); this.roof(g, W, W, 0, m);
+    this.endWall(g, W + 0.4, 0, -W); this.wall(g, -dir, 0, -W);
+    box(g, 5.4, 2.05, 0.1, '#16323a', 0, 2.55, -W + 0.06); pic(g, 5.2, 1.95, common().board[dir], 0, 2.55, -W + 0.13);
+    pic(g, 1.7, 1.7, common().arrow, dir * LANE, 0.03, -1.2, dir > 0 ? 0 : Math.PI, -Math.PI / 2);
+  }
+  exit(g) {
+    this.endWall(g, W, 0, -CHUNK);
+    slab(g, 4.4, 3.3, 0.24, mat('#ffffff'), 0, 1.65, -CHUNK);
+    slab(g, 4, 3.05, 0.3, new THREE.MeshBasicMaterial({ color: '#fffbe0' }), 0, 1.52, -CHUNK);
+    this.exitDoors = [-1, 1].map(k => {
+      const h = new THREE.Group(); h.position.set(k * 2, 0, -CHUNK + 0.2); g.add(h);
+      const d = slab(h, 1.98, 3, 0.1, mat('#59c3a0'), -k * 0.99, 1.5, 0, true);
+      slab(h, 0.9, 1.1, 0.13, mat('#eafff2'), -k * 0.99, 2, 0); box(h, 0.08, 0.7, 0.2, '#ffffff', -k * 1.75, 1.2, 0.05);
+      return h;
+    });
+    box(g, 3, 0.75, 0.15, '#1fa35c', 0, 3.75, -CHUNK + 0.12); pic(g, 2.9, 0.72, sign('AUSGANG', '#1fa35c'), 0, 3.75, -CHUNK + 0.21);
+  }
+
+  // ---------- Hindernisse ----------
+  obstacle(ev) {
+    const g = ev.g = new THREE.Group(), p = at(this.path, ev.s);
+    g.position.set(p.x, 0, p.z); g.rotation.y = -p.h;
+    this['make_' + ev.type](g, ev);
+    this.put(g, ev.s, ev.s + 10);
+  }
+  make_cart(g, ev) {
+    ev.carts = ev.lanes.map(l => {
+      const c = new THREE.Group(); c.position.x = l * LANE; c.rotation.y = (Math.random() - 0.5) * 0.16; g.add(c);
+      const col = ['#ff5a4e', '#ffd23f', '#6b5bb0'][Math.random() * 3 | 0];
+      for (const x of [-0.72, 0.72]) for (const z of [-0.32, 0.32]) { cyl(c, 0.025, 0.025, 0.75, '#8fa2ab', x, 0.48, z); ball(c, 0.08, '#22303a', x, 0.08, z); }
+      box(c, 1.6, 0.06, 0.8, '#eaf1f3', 0, 0.22, 0); box(c, 1.6, 0.07, 0.8, '#eaf1f3', 0, 0.8, 0);
+      box(c, 0.9, 0.42, 0.66, col, -0.25, 0.5, 0); for (const y of [0.4, 0.6]) box(c, 0.5, 0.045, 0.05, '#ffffff', -0.25, y, 0.34);
+      box(c, 0.44, 0.17, 0.5, '#7fc4e8', 0.45, 0.34, 0); box(c, 0.44, 0.14, 0.5, '#ffffff', 0.45, 0.5, 0);
+      cyl(c, 0.055, 0.055, 0.2, '#f2a65a', -0.55, 0.93, 0.1); cyl(c, 0.05, 0.05, 0.16, '#59c3a0', -0.38, 0.91, -0.12); cyl(c, 0.03, 0.03, 0.05, '#ffffff', -0.55, 1.05, 0.1);
+      box(c, 0.5, 0.05, 0.34, '#aab7bd', 0.35, 0.86, 0); box(c, 0.24, 0.1, 0.18, '#ffffff', 0.35, 0.92, 0);
+      return c;
+    });
+  }
+  make_iv(g, ev) {
+    cyl(g, 0.045, 0.045, W, '#8fa2ab', 0, 3.6, 0, { r: [0, 0, Math.PI / 2] });
+    for (const x of [-3, 0, 3]) cyl(g, 0.03, 0.03, 0.7, '#8fa2ab', x, 3.95, 0);
+    ev.bags = [];
+    const cols = ['#ff5a6e', '#ffd23f', '#6ec6ff', '#ff5a6e', '#7ddf8a', '#ffd23f', '#6ec6ff', '#ff5a6e'];
+    for (let i = 0; i < 8; i++) {
+      const b = new THREE.Group(), drop = 1.42 + (i % 3) * 0.1; b.position.set(-3.2 + i * 0.914, 3.6, (i % 2) * 0.16 - 0.08); g.add(b);
+      cyl(b, 0.012, 0.012, drop, '#5b7480', 0, -drop / 2, 0);
+      box(b, 0.52, 0.72, 0.17, mat('#ffffff', { transparent: true, opacity: 0.5 }), 0, -drop - 0.34, 0, { round: 0.08 });
+      box(b, 0.45, 0.48, 0.14, cols[i], 0, -drop - 0.43, 0, { round: 0.07 });
+      cyl(b, 0.025, 0.04, 0.14, '#ffffff', 0, -drop - 0.76, 0);
+      ev.bags.push(b);
+    }
+  }
+  make_bed(g, ev) {
+    const b = ev.bed = new THREE.Group(); b.rotation.y = ev.dir > 0 ? 0 : Math.PI; g.add(b);
+    for (const x of [-1.1, 1.1]) for (const z of [-0.45, 0.45]) { cyl(b, 0.035, 0.035, 0.35, '#8fa2ab', x, 0.3, z); ball(b, 0.1, '#22303a', x, 0.1, z); }
+    box(b, 2.6, 0.12, 1.15, '#8fa2ab', 0, 0.44, 0); box(b, 2.5, 0.2, 1.05, '#ffffff', 0, 0.58, 0, { round: 0.09 });
+    box(b, 0.09, 0.6, 1.15, '#f2a65a', 1.32, 0.68, 0); box(b, 0.09, 0.5, 1.15, '#f2a65a', -1.32, 0.62, 0);
+    box(b, 0.5, 0.15, 0.8, '#d9efff', 0.95, 0.73, 0, { round: 0.07 });
+    ball(b, 0.22, '#f3bf9b', 0.9, 0.86, 0); ball(b, 0.225, '#5a3a28', 0.96, 0.9, 0, { s: [0.9, 0.9, 1] });
+    box(b, 1.75, 0.3, 1.08, '#ff7ab0', -0.35, 0.74, 0, { round: 0.13 }); box(b, 0.25, 0.32, 1.1, '#ffffff', 0.45, 0.75, 0, { round: 0.12 });
+    for (const z of [-0.14, 0.14]) box(b, 0.12, 0.2, 0.12, '#ff7ab0', -1.1, 0.93, z, { round: 0.05 });
+    const o = ev.pusher = new Orderly(); o.root.rotation.y = -Math.PI / 2; o.root.position.x = -2.0; b.add(o.root);
+    b.position.x = -ev.dir * 9;
+  }
+  make_doctor(g, ev) {
+    ev.docs = Array.from({ length: ev.count }, () => {
+      const d = new Doctor(); d.root.rotation.y = Math.PI; d.root.position.x = ev.side * 4.6; d.root.visible = false; g.add(d.root); return d;
+    });
+  }
+
+  /** Bewegt Hindernisse abhängig von der Distanz d zur Nurse; so bleibt das Timing immer fair. */
+  updateEvent(ev, d, dt, lane) {
+    if (ev.type === 'bed') {
+      ev.x = ev.dir * (0.9 - Math.min(26, Math.max(-14, d)) * 0.38); ev.bed.position.x = ev.x;
+      const o = ev.pusher; o.phase += dt * 8; o.pose({ run: 0.7 }); for (const a of o.arms) { a.sh.rotation.set(1.25, 0, 0); a.el.rotation.x = 0.25; }
+    } else if (ev.type === 'iv') {
+      ev.bags.forEach((b, i) => { b.rotation.x = Math.sin(this.time * 2 + i) * 0.06 + (ev.swing || 0) * Math.sin(this.time * 9 + i); b.rotation.z = Math.sin(this.time * 1.6 + i * 2) * 0.05; });
+      if (ev.swing) ev.swing *= Math.exp(-dt * 1.2);
+    } else if (ev.type === 'doctor') {
+      if (!ev.lanes && d < 25) { // kommt genau dort heraus, wo die Nurse gerade rennt
+        const second = [-1, 0, 1].filter(l => l !== lane)[Math.random() * 2 | 0];
+        ev.lanes = [lane, second].slice(0, ev.count);
+        ev.docs.forEach(doc => { doc.root.visible = true; });
+      }
+      ev.lanes?.forEach((l, i) => {
+        const doc = ev.docs[i], p = Math.min(1, Math.max(0, (25 - d) / 8)), e = p * p * (3 - 2 * p);
+        doc.phase += dt * 11 * (p < 1 ? 1 : 0);
+        doc.root.position.x = ev.side * 4.6 + (l * LANE - ev.side * 4.6) * e;
+        doc.root.rotation.y = p < 1 ? (ev.side > 0 ? Math.PI / 2 : -Math.PI / 2) + (Math.PI * (ev.side > 0 ? 0.5 : -0.5)) * Math.max(0, p * 3 - 2) : Math.PI;
+        doc.pose({ run: p < 1 ? 1 : 0, hit: ev.hit ? 0.8 : 0 });
+        if (p >= 1 && !ev.hit) { doc.arms[1].sh.rotation.set(2.5 + Math.sin(this.time * 14) * 0.25, 0, 0.5); doc.arms[1].el.rotation.x = 0.2; doc.arms[0].sh.rotation.x = 0.6; doc.arms[0].el.rotation.x = 0.9; }
+      });
+    } else if (ev.type === 'cart' && ev.hit) {
+      ev.push = (ev.push || 0) + dt;
+      const c = ev.carts[ev.hitIndex], e = Math.min(1, ev.push * 2);
+      c.position.z = -2.4 * e * (2 - e); c.rotation.y += dt * 5 * (1 - e);
+    }
+  }
+
+  // ---------- Partikel ----------
+  particles() {
+    this.bits = []; const g = new THREE.BoxGeometry(0.13, 0.13, 0.03);
+    const cols = ['#ff5a4e', '#ffd23f', '#12a5a8', '#ffffff', '#ff7ab0', '#6b5bb0'];
+    for (let i = 0; i < 90; i++) {
+      const m = new THREE.Mesh(g, mat(cols[i % cols.length])); m.visible = false; this.root.add(m);
+      this.bits.push({ m, v: new THREE.Vector3(), life: 0 });
+    }
+    this.bit = 0;
+  }
+  burst(pos, n, power = 4) {
+    for (let i = 0; i < n; i++) {
+      const b = this.bits[this.bit++ % this.bits.length]; b.life = 1.2 + Math.random(); b.m.visible = true; b.m.position.copy(pos);
+      b.v.set(Math.random() - 0.5, 0.5 + Math.random() * 0.7, Math.random() - 0.5).multiplyScalar(power * (0.6 + Math.random() * 0.8));
+    }
+  }
+  update(dt, s) {
+    this.time += dt;
+    for (const it of this.items) it.g.visible = it.b > s - 14 && it.a < s + 78;
+    for (const b of this.bits) if (b.life > 0) {
+      b.life -= dt; b.v.y -= 9 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7;
+      if (b.m.position.y < 0.05) { b.m.position.y = 0.05; b.v.set(0, 0, 0); }
+      if (b.life <= 0) b.m.visible = false;
+    }
+  }
+  dispose() { this.root.removeFromParent(); this.own.forEach(o => o.dispose()); }
+}
